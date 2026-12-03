@@ -13,11 +13,13 @@ import {
   Upload,
   Loader2,
   CheckCircle2,
+  Briefcase,
 } from "lucide-react";
-import { authClient } from "@/lib/authClient"; // আপনার auth-client পাথ অনুযায়ী ঠিক করুন
+import { authClient } from "@/lib/authClient"; // আপনার auth-client পাথ অনুযায়ী ঠিক করুন
 import Image from "next/image";
 
 const MAX_IMAGE_SIZE_BYTES = 100 * 1024; // 100KB
+type UserRole = "customer" | "vendor";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -25,6 +27,7 @@ export default function SignUpPage() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [role, setRole] = useState<UserRole>("customer"); // ইমেইল সাইন-আপের জন্য ডিফল্ট Customer
   const [password, setPassword] = useState("");
   const [rePassword, setRePassword] = useState("");
   const [imageUrl, setImageUrl] = useState("");
@@ -80,7 +83,7 @@ export default function SignUpPage() {
       const data = await res.json();
 
       if (!res.ok || !data.success || !data.data?.display_url) {
-        setErrorMsg("ছবি আপলোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
+        setErrorMsg("ছবি আপলোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
         setImageUrl("");
         setImageFileName("");
         return;
@@ -89,7 +92,7 @@ export default function SignUpPage() {
       setImageUrl(data.data.display_url);
       setImageFileName(file.name);
     } catch {
-      setErrorMsg("ছবি আপলোড করার সময় নেটওয়ার্ক সমস্যা হয়েছে।");
+      setErrorMsg("ছবি আপলোড করার সময় নেটওয়ার্ক সমস্যা হয়েছে।");
       setImageUrl("");
       setImageFileName("");
     } finally {
@@ -97,7 +100,7 @@ export default function SignUpPage() {
     }
   };
 
-  // রেজিস্ট্রেশন ফর্ম সাবমিট
+  // ইমেইল ও পাসওয়ার্ড দিয়ে নতুন ইউজার তৈরি (Customer বা Vendor সিলেক্ট করা যাবে)
   const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -113,12 +116,12 @@ export default function SignUpPage() {
     }
 
     if (password.length < 8) {
-      setErrorMsg("পাসওয়ার্ড অন্তত ৮ অক্ষরের হতে হবে।");
+      setErrorMsg("পাসওয়ার্ড অন্তত ৮ অক্ষরের হতে হবে।");
       return;
     }
 
     if (password !== rePassword) {
-      setErrorMsg("পাসওয়ার্ড এবং রিপাসওয়ার্ড এক হতে হবে।");
+      setErrorMsg("পাসওয়ার্ড এবং রিপাসওয়ার্ড এক হতে হবে।");
       return;
     }
 
@@ -129,11 +132,12 @@ export default function SignUpPage() {
         email: email.trim(),
         password,
         image: imageUrl,
+        role,
         callbackURL: "/dashboard",
       });
 
       if (error) {
-        setErrorMsg(error.message || "রেজিস্ট্রেশন সম্পন্ন করা যায়নি।");
+        setErrorMsg(error.message || "রেজিস্ট্রেশন সম্পন্ন করা যায়নি।");
         return;
       }
 
@@ -141,14 +145,14 @@ export default function SignUpPage() {
       router.refresh();
     } catch {
       setErrorMsg(
-        "রেজিস্ট্রেশনের সময় সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+        "রেজিস্ট্রেশনের সময় সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
       );
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Google দিয়ে সাইন আপ / সাইন ইন
+  // Google দিয়ে সাইন আপ / সাইন ইন: ইউজার থাকলে বিদ্যমান role থাকে, না থাকলে "customer" হয়ে তৈরি হয়
   const handleGoogleAuth = async () => {
     setErrorMsg(null);
     setIsGoogleLoading(true);
@@ -159,11 +163,11 @@ export default function SignUpPage() {
       });
 
       if (error) {
-        setErrorMsg(error.message || "Google দিয়ে কন্টিনিউ করা যায়নি।");
+        setErrorMsg(error.message || "Google দিয়ে কন্টিনিউ করা যায়নি।");
         setIsGoogleLoading(false);
       }
     } catch {
-      setErrorMsg("Google অথেনটিকেশনে সমস্যা হয়েছে।");
+      setErrorMsg("Google অথেনটিকেশনে সমস্যা হয়েছে।");
       setIsGoogleLoading(false);
     }
   };
@@ -186,7 +190,7 @@ export default function SignUpPage() {
             নতুন অ্যাকাউন্ট তৈরি করুন
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            সব তথ্য ও প্রোফাইল ছবি (সর্বোচ্চ 100KB) দিয়ে রেজিস্টার করুন
+            সব তথ্য ও প্রোফাইল ছবি (সর্বোচ্চ 100KB) দিয়ে রেজিস্টার করুন
           </p>
         </div>
 
@@ -243,6 +247,29 @@ export default function SignUpPage() {
                 placeholder="you@example.com"
                 className="w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500"
               />
+            </div>
+          </div>
+
+          {/* Account Type (Email Sign Up): Customer / Vendor */}
+          <div>
+            <label
+              htmlFor="role"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              অ্যাকাউন্টের ধরন (ইমেইল সাইন-আপ){" "}
+              <span className="text-red-600">*</span>
+            </label>
+            <div className="relative">
+              <Briefcase className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <select
+                id="role"
+                value={role}
+                onChange={(e) => setRole(e.target.value as UserRole)}
+                className="w-full pl-10 pr-8 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 cursor-pointer"
+              >
+                <option value="customer">Customer</option>
+                <option value="vendor">Vendor</option>
+              </select>
             </div>
           </div>
 
@@ -309,7 +336,7 @@ export default function SignUpPage() {
               htmlFor="password"
               className="block text-sm font-medium text-gray-700 mb-1"
             >
-              পাসওয়ার্ড <span className="text-red-600">*</span>
+              পাসওয়ার্ড <span className="text-red-600">*</span>
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -321,14 +348,14 @@ export default function SignUpPage() {
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="অন্তত ৮ অক্ষরের পাসওয়ার্ড"
+                placeholder="অন্তত ৮ অক্ষরের পাসওয়ার্ড"
                 className="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={
-                  showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"
+                  showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"
                 }
                 className="text-gray-400 hover:text-gray-600 absolute right-3 top-1/2 -translate-y-1/2"
               >
@@ -347,7 +374,7 @@ export default function SignUpPage() {
               htmlFor="rePassword"
               className="block text-sm font-medium text-gray-700 mb-1"
             >
-              রিপাসওয়ার্ড <span className="text-red-600">*</span>
+              রিপাসওয়ার্ড <span className="text-red-600">*</span>
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -359,14 +386,14 @@ export default function SignUpPage() {
                 autoComplete="new-password"
                 value={rePassword}
                 onChange={(e) => setRePassword(e.target.value)}
-                placeholder="পাসওয়ার্ডটি আবার লিখুন"
+                placeholder="পাসওয়ার্ডটি আবার লিখুন"
                 className="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500"
               />
               <button
                 type="button"
                 onClick={() => setShowRePassword((prev) => !prev)}
                 aria-label={
-                  showRePassword ? "রিপাসওয়ার্ড লুকান" : "রিপাসওয়ার্ড দেখুন"
+                  showRePassword ? "রিপাসওয়ার্ড লুকান" : "রিপাসওয়ার্ড দেখুন"
                 }
                 className="text-gray-400 hover:text-gray-600 absolute right-3 top-1/2 -translate-y-1/2"
               >
@@ -416,7 +443,7 @@ export default function SignUpPage() {
           {isGoogleLoading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin text-gray-600" />
-              <span>Google-এ যাওয়া হচ্ছে...</span>
+              <span>Google-এ যাওয়া হচ্ছে...</span>
             </>
           ) : (
             <>
@@ -447,7 +474,7 @@ export default function SignUpPage() {
         <p className="text-center text-sm text-gray-600 mt-6">
           আগে থেকেই অ্যাকাউন্ট আছে?{" "}
           <Link
-            href="/sign-in"
+            href="/login"
             className="text-red-600 hover:underline font-semibold"
           >
             Sign In করুন

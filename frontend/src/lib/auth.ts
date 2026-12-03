@@ -35,4 +35,30 @@ export const auth = betterAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     },
   },
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "customer",
+        input: true, // signUp.email থেকে role নিতে পারবে
+      },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          // নতুন ইউজার (যেমন Google লগইনে) তৈরি হলে role সবসময় "customer" নিশ্চিত করে
+          const validRole = user.role === "vendor" ? "vendor" : "customer";
+          return {
+            data: {
+              ...user,
+              role: validRole,
+            },
+          };
+        },
+      },
+    },
+  },
 });

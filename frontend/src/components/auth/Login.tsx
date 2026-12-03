@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Pizza, Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
-import { authClient } from "@/lib/authClient"; // আপনার auth-client পাথ অনুযায়ী ঠিক করে নিন
+import { authClient } from "@/lib/authClient"; // আপনার auth-client পাথ অনুযায়ী ঠিক করে নিন
 
 export default function SignInPage() {
   const router = useRouter();
@@ -14,13 +14,15 @@ export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showSignUpPrompt, setShowSignUpPrompt] = useState(false);
   const [isEmailLoading, setIsEmailLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
-  // ইমেইল ও পাসওয়ার্ড দিয়ে লগইন
+  // ইমেইল ও পাসওয়ার্ড দিয়ে লগইন (নতুন ইউজার তৈরি করে না)
   const handleEmailSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg(null);
+    setShowSignUpPrompt(false);
     setIsEmailLoading(true);
 
     try {
@@ -31,22 +33,32 @@ export default function SignInPage() {
       });
 
       if (error) {
-        setErrorMsg(error.message || "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।");
+        // ইউজার না থাকলে বা ক্রেডেনশিয়াল না মিললে সাইন-আপে যাওয়ার অপশন দেখান
+        // সরাসরি পাঠাতে চাইলে নিচের লাইন আনকমেন্ট করতে পারেন:
+        // router.push(`/sign-up?email=${encodeURIComponent(email.trim())}`);
+        // return;
+
+        setErrorMsg(
+          error.message ||
+            "অ্যাকাউন্ট পাওয়া যায়নি অথবা ইমেইল ও পাসওয়ার্ড সঠিক নয়।",
+        );
+        setShowSignUpPrompt(true);
         return;
       }
 
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setErrorMsg("লগইন করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।");
+      setErrorMsg("লগইন করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।");
     } finally {
       setIsEmailLoading(false);
     }
   };
 
-  // Google (Gmail) দিয়ে লগইন
+  // Google দিয়ে লগইন: ডাটাবেজে থাকলে আগের role থাকে, না থাকলে default "customer" হয়ে নতুন ইউজার তৈরি হয়
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
+    setShowSignUpPrompt(false);
     setIsGoogleLoading(true);
 
     try {
@@ -56,11 +68,11 @@ export default function SignInPage() {
       });
 
       if (error) {
-        setErrorMsg(error.message || "Google দিয়ে লগইন করা যায়নি।");
+        setErrorMsg(error.message || "Google দিয়ে লগইন করা যায়নি।");
         setIsGoogleLoading(false);
       }
     } catch {
-      setErrorMsg("Google লগইনে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।");
+      setErrorMsg("Google লগইনে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।");
       setIsGoogleLoading(false);
     }
   };
@@ -91,9 +103,21 @@ export default function SignInPage() {
         {errorMsg && (
           <div
             role="alert"
-            className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm"
+            className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm space-y-1.5"
           >
-            {errorMsg}
+            <p>{errorMsg}</p>
+            {showSignUpPrompt && (
+              <p className="text-xs text-red-800">
+                অ্যাকাউন্ট না থাকলে{" "}
+                <Link
+                  href={`/sign-up?email=${encodeURIComponent(email.trim())}`}
+                  className="underline font-semibold"
+                >
+                  এখানে ক্লিক করে Sign Up করুন
+                </Link>
+                ।
+              </p>
+            )}
           </div>
         )}
 
@@ -129,13 +153,13 @@ export default function SignInPage() {
                 htmlFor="password"
                 className="block text-sm font-medium text-gray-700"
               >
-                পাসওয়ার্ড
+                পাসওয়ার্ড
               </label>
               <Link
                 href="/forgot-password"
                 className="text-xs text-red-600 hover:underline font-medium"
               >
-                পাসওয়ার্ড ভুলে গেছেন?
+                পাসওয়ার্ড ভুলে গেছেন?
               </Link>
             </div>
             <div className="relative">
@@ -154,7 +178,7 @@ export default function SignInPage() {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={
-                  showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"
+                  showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"
                 }
                 className="text-gray-400 hover:text-gray-600 absolute right-3 top-1/2 -translate-y-1/2 focus:outline-none"
               >
@@ -204,7 +228,7 @@ export default function SignInPage() {
           {isGoogleLoading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin text-gray-600" />
-              <span>Google-এ যাওয়া হচ্ছে...</span>
+              <span>Google-এ যাওয়া হচ্ছে...</span>
             </>
           ) : (
             <>
