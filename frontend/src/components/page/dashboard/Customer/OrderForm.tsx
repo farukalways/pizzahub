@@ -19,7 +19,7 @@ const today = () => {
 };
 
 const field =
-  "mt-1 w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1E3A2B]";
+  "mt-1 w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600";
 
 /** "Order" button + order form modal. Put it on the menu item details page. */
 export default function OrderForm({ menuItemId, itemName, vendorId }: Props) {
@@ -93,13 +93,13 @@ export default function OrderForm({ menuItemId, itemName, vendorId }: Props) {
       <button
         onClick={openForm}
         disabled={isOwner}
-        className="rounded-md bg-[#1E3A2B] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#16301F] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A2B]"
+        className="rounded-md bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
       >
         Order
       </button>
       {isOwner && (
         <p className="mt-2 text-sm text-neutral-600">
-          You can not order your own item.
+          You canot order your own item.
         </p>
       )}
 
@@ -114,7 +114,7 @@ export default function OrderForm({ menuItemId, itemName, vendorId }: Props) {
             role="dialog"
             aria-modal="true"
             aria-label={`Order ${itemName}`}
-            className="relative w-full max-w-md space-y-4 rounded-lg bg-white p-5 shadow-xl"
+            className="relative w-full max-w-md space-y-4 rounded-2xl bg-white p-5 shadow-xl"
           >
             <h3 className="text-lg font-semibold">Order: {itemName}</h3>
 
@@ -183,7 +183,7 @@ export default function OrderForm({ menuItemId, itemName, vendorId }: Props) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-md bg-[#1E3A2B] px-4 py-2 text-sm font-medium text-white hover:bg-[#16301F] disabled:opacity-60"
+                className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
               >
                 {submitting ? "Placing order…" : "Place order"}
               </button>

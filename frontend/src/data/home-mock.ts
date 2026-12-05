@@ -70,6 +70,153 @@ export const offers: Offer[] = [
   },
 ];
 
+// export const foodItems: FoodItem[] = [
+//   {
+//     id: "f1",
+//     name: "Special Kacchi Biryani (Half)",
+//     vendorId: "v1",
+//     vendorName: "Nawab's Dastarkhwan",
+//     categoryId: "biryani",
+//     image: img("photo-1563379091339-03b21ab4a4f8"),
+//     price: 240,
+//     originalPrice: 280,
+//     rating: 4.8,
+//     reviewCount: 215,
+//     deliveryTime: "30-40 mins",
+//     badge: "Best Seller",
+//     location: "Dhanmondi, Dhaka",
+//     vendorInfo: {
+//       id: "v1",
+//       name: "Nawab's Dastarkhwan",
+//       location: "Dhanmondi, Dhaka",
+//       cuisines: ["Biryani", "Mughlai", "Kebab"],
+//       rating: 4.8,
+//       reviewCount: 640,
+//       deliveryTime: "30-40 mins",
+//       minOrder: 200,
+//     },
+//   },
+//   {
+//     id: "f2",
+//     name: "Smoky Beef Cheese Burger",
+//     vendorId: "v2",
+//     vendorName: "Grill House BD",
+//     categoryId: "burgers",
+//     image: img("photo-1568901346375-23c9450c58cd"),
+//     price: 290,
+//     rating: 4.7,
+//     reviewCount: 148,
+//     deliveryTime: "25-35 mins",
+//     badge: "Hot",
+//     location: "Banani, Dhaka",
+//     vendorInfo: {
+//       id: "v2",
+//       name: "Grill House BD",
+//       location: "Banani, Dhaka",
+//       cuisines: ["Burgers", "Grill", "Fast Food"],
+//       rating: 4.7,
+//       reviewCount: 412,
+//       deliveryTime: "25-35 mins",
+//       minOrder: 180,
+//     },
+//   },
+//   {
+//     id: "f3",
+//     name: "Chicken Naga Pizza 8-inch",
+//     vendorId: "v3",
+//     vendorName: "Oven Craft",
+//     categoryId: "pizza",
+//     image: img("photo-1513104890138-7c749659a591"),
+//     price: 360,
+//     rating: 4.6,
+//     reviewCount: 92,
+//     deliveryTime: "30-45 mins",
+//     badge: "New",
+//     location: "Gulshan, Dhaka",
+//     vendorInfo: {
+//       id: "v3",
+//       name: "Oven Craft",
+//       location: "Gulshan, Dhaka",
+//       cuisines: ["Pizza", "Pasta", "Italian"],
+//       rating: 4.6,
+//       reviewCount: 275,
+//       deliveryTime: "30-45 mins",
+//       minOrder: 250,
+//     },
+//   },
+//   {
+//     id: "f4",
+//     name: "Crispy Chicken Fry 2 pcs + Fries",
+//     vendorId: "v5",
+//     vendorName: "Crunch Corner",
+//     categoryId: "snacks",
+//     image: img("photo-1626645738196-c2a7c87a8f58"),
+//     price: 220,
+//     rating: 4.5,
+//     reviewCount: 180,
+//     deliveryTime: "20-30 mins",
+//     badge: "Combo",
+//     location: "Uttara, Dhaka",
+//     vendorInfo: {
+//       id: "v5",
+//       name: "Crunch Corner",
+//       location: "Uttara, Dhaka",
+//       cuisines: ["Snacks", "Fried Chicken", "Fast Food"],
+//       rating: 4.5,
+//       reviewCount: 180,
+//       deliveryTime: "20-30 mins",
+//       minOrder: 150,
+//     },
+//   },
+//   {
+//     id: "f5",
+//     name: "Cold Coffee with Vanilla Scoop",
+//     vendorId: "v4",
+//     vendorName: "Cafe Aroma",
+//     categoryId: "drinks",
+//     image: img("photo-1461023058943-07fcbe16d735"),
+//     price: 165,
+//     rating: 4.9,
+//     reviewCount: 113,
+//     deliveryTime: "20-25 mins",
+//     badge: "Top Rated",
+//     location: "Mirpur, Dhaka",
+//     vendorInfo: {
+//       id: "v4",
+//       name: "Cafe Aroma",
+//       location: "Mirpur, Dhaka",
+//       cuisines: ["Coffee", "Drinks", "Desserts"],
+//       rating: 4.9,
+//       reviewCount: 389,
+//       deliveryTime: "20-25 mins",
+//       minOrder: 120,
+//     },
+//   },
+//   {
+//     id: "f6",
+//     name: "Molten Chocolate Lava Cake",
+//     vendorId: "v4",
+//     vendorName: "Cafe Aroma",
+//     categoryId: "desserts",
+//     image: img("photo-1624353365286-3f8d62daad51"),
+//     price: 140,
+//     rating: 4.7,
+//     reviewCount: 76,
+//     deliveryTime: "20-25 mins",
+//     location: "Mirpur, Dhaka",
+//     vendorInfo: {
+//       id: "v4",
+//       name: "Cafe Aroma",
+//       location: "Mirpur, Dhaka",
+//       cuisines: ["Coffee", "Drinks", "Desserts"],
+//       rating: 4.9,
+//       reviewCount: 389,
+//       deliveryTime: "20-25 mins",
+//       minOrder: 120,
+//     },
+//   },
+// ];
+
 export const foodItems: FoodItem[] = [
   {
     id: "f1",
@@ -78,6 +225,14 @@ export const foodItems: FoodItem[] = [
     vendorName: "Nawab's Dastarkhwan",
     categoryId: "biryani",
     image: img("photo-1563379091339-03b21ab4a4f8"),
+    images: [
+      // ADDED (replace the 2nd and 3rd with other photos)
+      img("photo-1563379091339-03b21ab4a4f8"),
+      img("photo-1563379091339-03b21ab4a4f8"),
+      img("photo-1563379091339-03b21ab4a4f8"),
+    ],
+    description:
+      "Fragrant basmati rice layered with tender marinated mutton and slow-cooked on dum. Served with borhani and salad.", // ADDED
     price: 240,
     originalPrice: 280,
     rating: 4.8,
@@ -94,7 +249,10 @@ export const foodItems: FoodItem[] = [
       reviewCount: 640,
       deliveryTime: "30-40 mins",
       minOrder: 200,
+      plan: "premium", // ADDED
     },
+    approvalStatus: "approved", // ADDED
+    available: true, // ADDED
   },
   {
     id: "f2",
@@ -103,6 +261,8 @@ export const foodItems: FoodItem[] = [
     vendorName: "Grill House BD",
     categoryId: "burgers",
     image: img("photo-1568901346375-23c9450c58cd"),
+    description:
+      "Flame-grilled beef patty with melted cheddar, caramelised onions and smoky house sauce in a toasted brioche bun.", // ADDED
     price: 290,
     rating: 4.7,
     reviewCount: 148,
@@ -118,7 +278,10 @@ export const foodItems: FoodItem[] = [
       reviewCount: 412,
       deliveryTime: "25-35 mins",
       minOrder: 180,
+      plan: "free", // ADDED
     },
+    approvalStatus: "approved", // ADDED
+    available: true, // ADDED
   },
   {
     id: "f3",
@@ -127,6 +290,8 @@ export const foodItems: FoodItem[] = [
     vendorName: "Oven Craft",
     categoryId: "pizza",
     image: img("photo-1513104890138-7c749659a591"),
+    description:
+      "Spicy naga-marinated chicken, mozzarella and green chilli on a hand-stretched 8-inch crust. Not for the faint-hearted.", // ADDED
     price: 360,
     rating: 4.6,
     reviewCount: 92,
@@ -142,7 +307,10 @@ export const foodItems: FoodItem[] = [
       reviewCount: 275,
       deliveryTime: "30-45 mins",
       minOrder: 250,
+      plan: "free", // ADDED
     },
+    approvalStatus: "approved", // ADDED
+    available: true, // ADDED
   },
   {
     id: "f4",
@@ -151,6 +319,8 @@ export const foodItems: FoodItem[] = [
     vendorName: "Crunch Corner",
     categoryId: "snacks",
     image: img("photo-1626645738196-c2a7c87a8f58"),
+    description:
+      "Two pieces of golden, extra-crispy fried chicken served with a generous portion of salted fries and dip.", // ADDED
     price: 220,
     rating: 4.5,
     reviewCount: 180,
@@ -166,7 +336,10 @@ export const foodItems: FoodItem[] = [
       reviewCount: 180,
       deliveryTime: "20-30 mins",
       minOrder: 150,
+      plan: "free", // ADDED
     },
+    approvalStatus: "approved", // ADDED
+    available: true, // ADDED
   },
   {
     id: "f5",
@@ -175,6 +348,8 @@ export const foodItems: FoodItem[] = [
     vendorName: "Cafe Aroma",
     categoryId: "drinks",
     image: img("photo-1461023058943-07fcbe16d735"),
+    description:
+      "Chilled, strong-brewed coffee blended with milk and topped with a scoop of vanilla ice cream.", // ADDED
     price: 165,
     rating: 4.9,
     reviewCount: 113,
@@ -190,7 +365,10 @@ export const foodItems: FoodItem[] = [
       reviewCount: 389,
       deliveryTime: "20-25 mins",
       minOrder: 120,
+      plan: "premium", // ADDED
     },
+    approvalStatus: "approved", // ADDED
+    available: true, // ADDED
   },
   {
     id: "f6",
@@ -199,6 +377,8 @@ export const foodItems: FoodItem[] = [
     vendorName: "Cafe Aroma",
     categoryId: "desserts",
     image: img("photo-1624353365286-3f8d62daad51"),
+    description:
+      "Warm chocolate cake with a gooey molten centre. Best enjoyed straight away.", // ADDED
     price: 140,
     rating: 4.7,
     reviewCount: 76,
@@ -213,7 +393,96 @@ export const foodItems: FoodItem[] = [
       reviewCount: 389,
       deliveryTime: "20-25 mins",
       minOrder: 120,
+      plan: "premium", // ADDED
     },
+    approvalStatus: "approved", // ADDED
+    available: true, // ADDED
+  },
+
+  // ───── ADDED: TEST ONLY — delete these three when you connect the real API ─────
+  // Approved but switched off by the vendor: NOT in Browse Menu, details page says "currently unavailable".
+  {
+    id: "f7",
+    name: "Kacchi Platter (Full)",
+    vendorId: "v1",
+    vendorName: "Nawab's Dastarkhwan",
+    categoryId: "biryani",
+    image: img("photo-1563379091339-03b21ab4a4f8"),
+    description: "Full kacchi platter for sharing.",
+    price: 980,
+    rating: 4.8,
+    reviewCount: 32,
+    deliveryTime: "30-40 mins",
+    location: "Dhanmondi, Dhaka",
+    vendorInfo: {
+      id: "v1",
+      name: "Nawab's Dastarkhwan",
+      location: "Dhanmondi, Dhaka",
+      cuisines: ["Biryani", "Mughlai", "Kebab"],
+      rating: 4.8,
+      reviewCount: 640,
+      deliveryTime: "30-40 mins",
+      minOrder: 200,
+      plan: "premium",
+    },
+    approvalStatus: "approved",
+    available: false,
+  },
+  // Pending admin approval: hidden everywhere (details page → "not found").
+  {
+    id: "f8",
+    name: "Pepperoni Pizza 10-inch",
+    vendorId: "v3",
+    vendorName: "Oven Craft",
+    categoryId: "pizza",
+    image: img("photo-1513104890138-7c749659a591"),
+    description: "Waiting for admin approval.",
+    price: 590,
+    rating: 0,
+    reviewCount: 0,
+    deliveryTime: "30-45 mins",
+    location: "Gulshan, Dhaka",
+    vendorInfo: {
+      id: "v3",
+      name: "Oven Craft",
+      location: "Gulshan, Dhaka",
+      cuisines: ["Pizza", "Pasta", "Italian"],
+      rating: 4.6,
+      reviewCount: 275,
+      deliveryTime: "30-45 mins",
+      minOrder: 250,
+      plan: "free",
+    },
+    approvalStatus: "pending",
+    available: true,
+  },
+  // Rejected: must never be visible to customers.
+  {
+    id: "f9",
+    name: "Mystery Deal",
+    vendorId: "v5",
+    vendorName: "Crunch Corner",
+    categoryId: "snacks",
+    image: img("photo-1626645738196-c2a7c87a8f58"),
+    description: "Rejected by admin.",
+    price: 1,
+    rating: 0,
+    reviewCount: 0,
+    deliveryTime: "20-30 mins",
+    location: "Uttara, Dhaka",
+    vendorInfo: {
+      id: "v5",
+      name: "Crunch Corner",
+      location: "Uttara, Dhaka",
+      cuisines: ["Snacks", "Fried Chicken", "Fast Food"],
+      rating: 4.5,
+      reviewCount: 180,
+      deliveryTime: "20-30 mins",
+      minOrder: 150,
+      plan: "free",
+    },
+    approvalStatus: "rejected",
+    available: true,
   },
 ];
 

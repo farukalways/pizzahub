@@ -1,4 +1,4 @@
-import ProfileForm from "@/components/page/dashboard/Customer/ProfileForm";
+import ProfileForm from "@/components/page/dashboard/shared/ProfileForm";
 
 const page = () => {
   return (

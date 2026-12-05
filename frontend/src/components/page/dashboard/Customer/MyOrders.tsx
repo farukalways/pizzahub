@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Order } from "@/types/order";
 import { useCustomerOrders } from "@/hooks/useCustomerOrders";
-import StatusBadge from "./StatusBadge";
+import StatusBadge from "../shared/StatusBadge";
 
 const fmt = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, {

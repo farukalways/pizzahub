@@ -19,12 +19,8 @@ if (process.env.NODE_ENV !== "production") {
 const db = client.db("pizza_hub");
 
 export const auth = betterAuth({
-  database: mongodbAdapter(db, {
-    client,
-  }),
-  emailAndPassword: {
-    enabled: true,
-  },
+  database: mongodbAdapter(db, { client }),
+  emailAndPassword: { enabled: true },
   socialProviders: {
     github: {
       clientId: process.env.GITHUB_CLIENT_ID as string,
@@ -41,7 +37,13 @@ export const auth = betterAuth({
         type: "string",
         required: false,
         defaultValue: "customer",
-        input: true, // signUp.email থেকে role নিতে পারবে
+        input: true, // সাইনআপে vendor/customer বাছাই করার জন্য
+      },
+      blocked: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false, // ক্লায়েন্ট কখনো পাঠাতে পারবে না
       },
     },
   },
@@ -49,14 +51,18 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
-          // নতুন ইউজার (যেমন Google লগইনে) তৈরি হলে role সবসময় "customer" নিশ্চিত করে
-          const validRole = user.role === "vendor" ? "vendor" : "customer";
-          return {
-            data: {
-              ...user,
-              role: validRole,
-            },
-          };
+          // সাইনআপে শুধু vendor বা customer; admin কখনো সাইনআপ দিয়ে হবে না
+          const role = user.role === "vendor" ? "vendor" : "customer";
+          return { data: { ...user, role, blocked: false } };
+        },
+      },
+      update: {
+        before: async (data) => {
+          // লগইন করা ইউজার নিজের role বা blocked বদলাতে পারবে না
+          const safe = { ...data };
+          delete safe.role;
+          delete safe.blocked;
+          return { data: safe };
         },
       },
     },

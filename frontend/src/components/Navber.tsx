@@ -42,8 +42,8 @@ function getRoleLinks(role?: string | null): NavLinkItem[] {
       ];
     case "admin":
       return [
-        { name: "Manage Users", path: "/dashboard/users" },
-        { name: "Review Menus", path: "/dashboard/review-menus" },
+        { name: "Manage Users", path: "/dashboard/admin/users" },
+        { name: "Review Menus", path: "/dashboard/admin/menu-items" },
       ];
     default:
       return [];

@@ -1,3 +1,5 @@
+import type { ApprovalStatus, Plan } from "./vendor";
+
 export type CategoryIconKey =
   | "biryani"
   | "burger"
@@ -25,6 +27,8 @@ export interface Offer {
   terms: string[];
 }
 
+export type FoodBadge = "Best Seller" | "Hot" | "New" | "Combo" | "Top Rated";
+
 export interface VendorSummary {
   id: string;
   name: string;
@@ -33,10 +37,9 @@ export interface VendorSummary {
   rating: number;
   reviewCount: number;
   deliveryTime: string;
-  minOrder: number;
+  minOrder: number; // BDT
+  plan: Plan; // NEW: "premium" → Premium badge + featured placement
 }
-
-export type FoodBadge = "Best Seller" | "Hot" | "New" | "Combo" | "Top Rated";
 
 export interface FoodItem {
   id: string;
@@ -44,7 +47,9 @@ export interface FoodItem {
   vendorId: string;
   vendorName: string;
   categoryId: string;
-  image: string;
+  image: string; // main / cover image
+  images?: string[]; // NEW: gallery on the details page (falls back to [image])
+  description: string; // NEW
   price: number; // BDT
   originalPrice?: number; // BDT
   rating: number;
@@ -53,6 +58,8 @@ export interface FoodItem {
   deliveryTime: string;
   badge?: FoodBadge;
   vendorInfo: VendorSummary;
+  approvalStatus: ApprovalStatus; // NEW: only "approved" items are public
+  available: boolean; // NEW: vendor-controlled; only active items are orderable
 }
 
 export interface Vendor {
