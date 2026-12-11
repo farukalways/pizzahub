@@ -12,7 +12,7 @@ import {
 } from "react-icons/fa";
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
+  const currentYear = 2026;
 
   return (
     <footer className="border-t border-[#E2E8F0] bg-[#FFFFFF] text-[#475569]">
