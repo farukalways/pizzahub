@@ -13,7 +13,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="bg-[#FAFAFA] text-[#18181B] antialiased">
+      <body
+        className="bg-[#FAFAFA] text-[#18181B] antialiased"
+        cz-shortcut-listen="true"
+      >
         {children}
       </body>
     </html>
