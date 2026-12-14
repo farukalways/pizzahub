@@ -82,7 +82,7 @@ export default function Navbar() {
   const getNavLinks = () => {
     const baseLinks = [
       { label: "Home", href: "/" },
-      { label: "Browse Menu", href: "/menu" },
+      { label: "Browse Menu", href: "/browse-menu" },
     ];
 
     if (!user) return baseLinks;
