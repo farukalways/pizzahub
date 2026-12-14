@@ -91,27 +91,49 @@ export const auth = betterAuth({
 
             const existing = await vendorsCollection.findOne({ userId });
             if (!existing) {
+              const now = new Date();
+              const baseSlug =
+                (user.name || "pizza-kitchen")
+                  .toLowerCase()
+                  .trim()
+                  .replace(/[^a-z0-9]+/g, "-")
+                  .replace(/^-+|-+$/g, "") || "pizza-kitchen";
+
               await vendorsCollection.insertOne({
-                userId,
-                ownerName: user.name || "",
-                ownerEmail: user.email || "",
-                kitchenName: user.name
-                  ? `${user.name}'s Pizza Kitchen`
-                  : "New Pizza Kitchen",
-                slug: `${
-                  (user.name || "kitchen")
-                    .toLowerCase()
-                    .trim()
-                    .replace(/[^a-z0-9]+/g, "-")
-                    .replace(/^-+|-+$/g, "") || "kitchen"
-                }-${Math.floor(1000 + Math.random() * 9000)}`,
-                phone: user.phone || "",
+                userId: String(userId),
+                restaurantName: user.name ? `${user.name}'s Pizza Kitchen` : "",
+                slug: `${baseSlug}-${Math.floor(1000 + Math.random() * 9000)}`,
+                description: "",
+                logoUrl: "",
+                bannerUrl: "",
+                address: {
+                  street: "",
+                  area: "",
+                  city: "",
+                  postalCode: "",
+                },
+                openingTime: "",
+                closingTime: "",
+                isOpen: true,
+                estimatedDeliveryTime: "",
+                deliveryFee: 0,
+                minimumOrderAmount: 0,
+                subscription: {
+                  plan: "free",
+                  maxMenuItemsLimit: 5,
+                  isFeatured: false,
+                  featuredPriority: 0,
+                  validUntil: null,
+                },
+                isProfileComplete: false,
                 status: "pending",
                 isDeleted: false,
-                ratingAvg: 0,
-                ratingCount: 0,
-                createdAt: new Date(),
-                updatedAt: new Date(),
+                rating: {
+                  average: 0,
+                  totalReviews: 0,
+                },
+                createdAt: now,
+                updatedAt: now,
               });
             }
           }

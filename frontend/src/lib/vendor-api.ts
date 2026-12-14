@@ -14,6 +14,11 @@ export interface Addon {
   price: number;
 }
 
+export interface MenuItemLocation {
+  area?: string;
+  city?: string;
+}
+
 export interface MenuItem {
   _id: string;
   vendorId: string;
@@ -25,7 +30,9 @@ export interface MenuItem {
   slug: string;
   description: string;
   imageUrl: string;
-  basePrice: number;
+  price: number;
+  basePrice?: number;
+  location?: MenuItemLocation;
   sizes: PriceOption[];
   isSpicy: boolean;
   isVegetarian: boolean;
@@ -49,7 +56,7 @@ export type MenuItemInput = Pick<
   | "name"
   | "description"
   | "imageUrl"
-  | "basePrice"
+  | "price"
   | "sizes"
   | "addons"
   | "isSpicy"

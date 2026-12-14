@@ -41,19 +41,27 @@ const newRow = (name = "", price: number | string = ""): Row => ({
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
-export default function MenuItemForm({ item, submitLabel, disabled, onSubmit, onCancel }: Props) {
+export default function MenuItemForm({
+  item,
+  submitLabel,
+  disabled,
+  onSubmit,
+  onCancel,
+}: Props) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryId, setCategoryId] = useState(item?.categoryId ?? "");
   const [name, setName] = useState(item?.name ?? "");
   const [description, setDescription] = useState(item?.description ?? "");
+  const [area, setArea] = useState(item?.location?.area ?? "");
+  const [city, setCity] = useState(item?.location?.city ?? "");
   const [file, setFile] = useState<File | null>(null);
   const [sizes, setSizes] = useState<Row[]>(() =>
     item?.sizes?.length
       ? item.sizes.map((s) => newRow(s.label, s.price))
-      : [newRow("Regular (8 inch)")]
+      : [newRow("Regular (8 inch)")],
   );
   const [addons, setAddons] = useState<Row[]>(
-    () => item?.addons?.map((a) => newRow(a.name, a.price)) ?? []
+    () => item?.addons?.map((a) => newRow(a.name, a.price)) ?? [],
   );
   const [isSpicy, setIsSpicy] = useState(item?.isSpicy ?? false);
   const [isVegetarian, setIsVegetarian] = useState(item?.isVegetarian ?? false);
@@ -69,16 +77,23 @@ export default function MenuItemForm({ item, submitLabel, disabled, onSubmit, on
   }, []);
 
   const validate = (): string => {
-    if (!categories.some((c) => c._id === categoryId)) return "Category সিলেক্ট করুন";
+    if (!categories.some((c) => c._id === categoryId))
+      return "Category সিলেক্ট করুন";
     if (!name.trim()) return "Item name দিন";
     if (!description.trim()) return "Description দিন";
+    if (!area.trim()) return "Area দিন";
+    if (!city.trim()) return "City দিন";
     if (!file && !item?.imageUrl) return "Item image দিন";
     if (file && !file.type.startsWith("image/")) return "শুধু image ফাইল দিন";
     if (file && file.size > MAX_IMAGE_SIZE) return "Image 5MB এর কম হতে হবে";
     if (!sizes.length) return "অন্তত একটি size দিন";
     if (sizes.some((s) => !s.name.trim() || !(Number(s.price) > 0)))
       return "প্রতিটি size এর label ও সঠিক price দিন";
-    if (addons.some((a) => !a.name.trim() || a.price === "" || !(Number(a.price) >= 0)))
+    if (
+      addons.some(
+        (a) => !a.name.trim() || a.price === "" || !(Number(a.price) >= 0),
+      )
+    )
       return "প্রতিটি addon এর name ও সঠিক price দিন";
     return "";
   };
@@ -93,7 +108,12 @@ export default function MenuItemForm({ item, submitLabel, disabled, onSubmit, on
     try {
       const category = categories.find((c) => c._id === categoryId)!;
       const imageUrl = file ? await uploadToImgBB(file) : item!.imageUrl;
-      const sizeList = sizes.map((s) => ({ label: s.name.trim(), price: Number(s.price) }));
+      const sizeList = sizes.map((s) => ({
+        label: s.name.trim(),
+        price: Number(s.price),
+      }));
+
+      const price = Math.min(...sizeList.map((s) => s.price));
 
       await onSubmit({
         categoryId,
@@ -101,14 +121,19 @@ export default function MenuItemForm({ item, submitLabel, disabled, onSubmit, on
         categorySlug: category.slug,
         name: name.trim(),
         description: description.trim(),
+        price,
+        area: area.trim(),
+        city: city.trim(),
         imageUrl,
-        basePrice: Math.min(...sizeList.map((s) => s.price)),
         sizes: sizeList,
-        addons: addons.map((a) => ({ name: a.name.trim(), price: Number(a.price) })),
+        addons: addons.map((a) => ({
+          name: a.name.trim(),
+          price: Number(a.price),
+        })),
         isSpicy,
         isVegetarian,
         isAvailable,
-      });
+      } as MenuItemInput);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -116,12 +141,14 @@ export default function MenuItemForm({ item, submitLabel, disabled, onSubmit, on
     }
   };
 
+  console.log(categories);
+
   const renderRows = (
     title: string,
     placeholder: string,
     rows: Row[],
     setRows: (rows: Row[]) => void,
-    min: number
+    min: number,
   ) => {
     const update = (id: string, patch: Partial<Row>) =>
       setRows(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
@@ -158,7 +185,11 @@ export default function MenuItemForm({ item, submitLabel, disabled, onSubmit, on
             </button>
           </div>
         ))}
-        <button type="button" className={btnSecondary} onClick={() => setRows([...rows, newRow()])}>
+        <button
+          type="button"
+          className={btnSecondary}
+          onClick={() => setRows([...rows, newRow()])}
+        >
           + Add
         </button>
       </fieldset>
@@ -172,12 +203,20 @@ export default function MenuItemForm({ item, submitLabel, disabled, onSubmit, on
       <div className="grid gap-4 sm:grid-cols-2">
         <label className={`space-y-1 text-sm font-medium ${heading}`}>
           <span>Item Name *</span>
-          <input className={input} value={name} onChange={(e) => setName(e.target.value)} />
+          <input
+            className={input}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
         </label>
 
         <label className={`space-y-1 text-sm font-medium ${heading}`}>
           <span>Category *</span>
-          <select className={input} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+          <select
+            className={input}
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+          >
             <option value="">Select category</option>
             {categories.map((c) => (
               <option key={c._id} value={c._id}>
@@ -185,6 +224,28 @@ export default function MenuItemForm({ item, submitLabel, disabled, onSubmit, on
               </option>
             ))}
           </select>
+        </label>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className={`space-y-1 text-sm font-medium ${heading}`}>
+          <span>Area *</span>
+          <input
+            className={input}
+            placeholder="e.g. Dhanmondi"
+            value={area}
+            onChange={(e) => setArea(e.target.value)}
+          />
+        </label>
+
+        <label className={`space-y-1 text-sm font-medium ${heading}`}>
+          <span>City *</span>
+          <input
+            className={input}
+            placeholder="e.g. Dhaka"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+          />
         </label>
       </div>
 
@@ -231,11 +292,20 @@ export default function MenuItemForm({ item, submitLabel, disabled, onSubmit, on
       </div>
 
       <div className="flex gap-2">
-        <button type="submit" className={btnPrimary} disabled={saving || disabled}>
+        <button
+          type="submit"
+          className={btnPrimary}
+          disabled={saving || disabled}
+        >
           {saving ? "Saving..." : submitLabel}
         </button>
         {onCancel && (
-          <button type="button" className={btnCancel} onClick={onCancel} disabled={saving}>
+          <button
+            type="button"
+            className={btnCancel}
+            onClick={onCancel}
+            disabled={saving}
+          >
             Cancel
           </button>
         )}

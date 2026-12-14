@@ -24,7 +24,7 @@ export async function handleGetMyMenuItems(req, res, next) {
   }
 }
 
-export async function handleCreateMenuItem(req, res, next) {
+export async function handleCreateMenuItem(req, res) {
   try {
     const item = await createMenuItem(req.user.id, req.body);
     res.status(201).json({ success: true, data: item });

@@ -4,6 +4,8 @@ import helmet from "helmet";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./lib/auth.js";
 import vendorRoutes from "./modules/vendor/vendor.routes.js";
+import categoryRoutes from "./modules/category/category.routes.js";
+import menuItemRoutes from "./modules/menuItem/menuItem.routes.js";
 
 const app = express();
 
@@ -22,6 +24,8 @@ app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use(express.json());
 
 app.use("/api/v1/vendor", vendorRoutes);
+app.use("/api/v1/categories", categoryRoutes);
+app.use("/api/v1/menu-item", menuItemRoutes);
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", service: "pizzahub-server" });
