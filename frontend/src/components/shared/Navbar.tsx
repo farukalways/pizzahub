@@ -70,8 +70,8 @@ export default function Navbar() {
         };
       default:
         return {
-          dashboard: "/customer/orders",
-          profile: "/customer/profile",
+          dashboard: "/customer/dashboard/overview",
+          profile: "/customer/dashboard/profile",
         };
     }
   };

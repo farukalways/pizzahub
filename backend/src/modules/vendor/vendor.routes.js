@@ -1,5 +1,8 @@
 import { Router } from "express";
-import { verifySession, requireRole } from "../../middleware/authMiddleware.js";
+import {
+  verifySession,
+  requireRole,
+} from "../../middlewares/auth.middleware.js";
 import {
   handleGetOverview,
   handleGetMyMenuItems,

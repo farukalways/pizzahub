@@ -141,8 +141,6 @@ export default function MenuItemForm({
     }
   };
 
-  console.log(categories);
-
   const renderRows = (
     title: string,
     placeholder: string,
