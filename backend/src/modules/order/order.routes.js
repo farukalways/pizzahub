@@ -7,6 +7,9 @@ import {
   handleCancelOrder,
   handleCreateOrder,
   handleGetMyOrders,
+  handleGetVendorOrders,
+  handleAcceptOrder,
+  handleRejectOrder,
 } from "./order.controller.js";
 
 const router = Router();
@@ -20,4 +23,23 @@ router.patch(
   handleCancelOrder,
 );
 
+// Vendor routes
+router.get(
+  "/vendor",
+  verifySession,
+  requireRole("vendor"),
+  handleGetVendorOrders,
+);
+router.patch(
+  "/:id/accept",
+  verifySession,
+  requireRole("vendor"),
+  handleAcceptOrder,
+);
+router.patch(
+  "/:id/reject",
+  verifySession,
+  requireRole("vendor"),
+  handleRejectOrder,
+);
 export default router;

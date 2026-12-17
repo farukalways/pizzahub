@@ -56,55 +56,6 @@ export async function getVendorProfileByUserId(userId) {
   return vendor;
 }
 
-export async function getVendorOverview(userId) {
-  const db = getDB();
-  const vendor = await getVendorProfileByUserId(userId);
-  const vendorId = String(vendor._id);
-
-  const menuFilter = {
-    $or: [{ vendorId }, { userId: String(userId) }],
-    isDeleted: { $ne: true },
-  };
-
-  const [totalMenuItems, activeMenuItems, pendingOrders, acceptedOrders] =
-    await Promise.all([
-      db.collection("menuItems").countDocuments(menuFilter),
-      db.collection("menuItems").countDocuments({
-        ...menuFilter,
-        isAvailable: true,
-        approvalStatus: { $ne: "rejected" },
-      }),
-      db.collection("orders").countDocuments({
-        vendorId,
-        status: "pending",
-      }),
-      db.collection("orders").countDocuments({
-        vendorId,
-        status: { $in: ["accepted", "preparing", "ready"] },
-      }),
-    ]);
-
-  const plan = (vendor.plan || "free").toLowerCase();
-
-  return {
-    vendor: {
-      id: vendorId,
-      kitchenName: vendor.kitchenName || vendor.ownerName || "Pizza Kitchen",
-      slug: vendor.slug || "",
-      status: vendor.status || "active",
-      plan,
-      activeMenuLimit: plan === "premium" ? null : 3,
-    },
-    stats: {
-      totalMenuItems,
-      activeMenuItems,
-      pendingCustomerOrders: pendingOrders,
-      acceptedOrders,
-      subscriptionPlan: plan,
-    },
-  };
-}
-
 export async function createMenuItem(userId, payload) {
   const db = getDB();
   const vendor = await getVendorProfileByUserId(userId);
@@ -379,4 +330,94 @@ export async function deleteMenuItem(userId, itemId) {
   }
 
   return { deleted: true, id: itemId };
+}
+
+// second
+
+export async function getVendorOverviewStats(sessionUser) {
+  const db = getDB();
+  const userIdStr = String(sessionUser.id);
+
+  // ভেন্ডর প্রোফাইল খুঁজে বের করা (userId অথবা _id দিয়ে)
+  const vendorDoc = await db.collection("vendors").findOne({
+    $or: [
+      { userId: userIdStr },
+      ...(ObjectId.isValid(userIdStr)
+        ? [{ _id: new ObjectId(userIdStr) }]
+        : []),
+    ],
+  });
+
+  const ownerIds = new Set([userIdStr]);
+  if (vendorDoc?._id) ownerIds.add(String(vendorDoc._id));
+  if (vendorDoc?.userId) ownerIds.add(String(vendorDoc.userId));
+  const idList = Array.from(ownerIds);
+
+  const menuFilter = {
+    $and: [
+      {
+        $or: [
+          { vendorId: { $in: idList } },
+          { userId: { $in: idList } },
+          { vendorUserId: { $in: idList } },
+        ],
+      },
+      { isDeleted: { $ne: true } },
+    ],
+  };
+
+  const activeMenuFilter = {
+    $and: [
+      menuFilter,
+      {
+        $or: [
+          { approvalStatus: "approved" },
+          { status: "approved" },
+          { isApproved: true },
+        ],
+      },
+      {
+        $and: [
+          { isActive: { $ne: false } },
+          { isPublished: { $ne: false } },
+          { isAvailable: { $ne: false } },
+        ],
+      },
+    ],
+  };
+
+  const orderFilter = {
+    $and: [
+      {
+        $or: [{ vendorId: { $in: idList } }, { vendorUserId: { $in: idList } }],
+      },
+      { isDeleted: { $ne: true } },
+    ],
+  };
+
+  const [totalMenuItems, activeMenuItems, pendingOrders, acceptedOrders] =
+    await Promise.all([
+      db.collection("menuItems").countDocuments(menuFilter),
+      db.collection("menuItems").countDocuments(activeMenuFilter),
+      db.collection("orders").countDocuments({
+        $and: [orderFilter, { status: "pending" }],
+      }),
+      db.collection("orders").countDocuments({
+        $and: [orderFilter, { status: "accepted" }],
+      }),
+    ]);
+
+  const subscriptionPlan =
+    vendorDoc?.subscriptionPlan ||
+    vendorDoc?.plan ||
+    sessionUser?.subscriptionPlan ||
+    "free";
+
+  return {
+    totalMenuItems,
+    activeMenuItems,
+    pendingOrders,
+    acceptedOrders,
+    subscriptionPlan,
+  };
 }

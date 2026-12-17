@@ -247,3 +247,110 @@ export async function createCustomerOrder(sessionUser, payload) {
   const insertRes = await db.collection("orders").insertOne(newOrder);
   return { _id: insertRes.insertedId, ...newOrder };
 }
+
+// second
+
+async function resolveVendorIdsForUser(db, sessionUserId) {
+  const userIdStr = String(sessionUserId);
+  const candidateIds = new Set([userIdStr]);
+
+  const vendorDoc = await db.collection("vendors").findOne({
+    $or: [
+      { userId: userIdStr },
+      ...(ObjectId.isValid(userIdStr)
+        ? [{ _id: new ObjectId(userIdStr) }]
+        : []),
+    ],
+  });
+
+  if (vendorDoc?._id) {
+    candidateIds.add(String(vendorDoc._id));
+  }
+  if (vendorDoc?.userId) {
+    candidateIds.add(String(vendorDoc.userId));
+  }
+
+  return Array.from(candidateIds);
+}
+
+export async function getVendorCustomerOrders(sessionUserId) {
+  const db = getDB();
+  const vendorIds = await resolveVendorIdsForUser(db, sessionUserId);
+
+  const orders = await db
+    .collection("orders")
+    .find({
+      vendorId: { $in: vendorIds },
+      isDeleted: { $ne: true },
+    })
+    .sort({ createdAt: -1 })
+    .toArray();
+
+  return orders;
+}
+
+export async function decideVendorOrder(orderId, sessionUserId, nextStatus) {
+  if (!["accepted", "rejected"].includes(nextStatus)) {
+    throw { status: 400, message: "Invalid target order status." };
+  }
+
+  if (!ObjectId.isValid(orderId)) {
+    throw { status: 400, message: "Invalid order ID." };
+  }
+
+  const db = getDB();
+  const objectId = new ObjectId(orderId);
+  const allowedVendorIds = await resolveVendorIdsForUser(db, sessionUserId);
+
+  const order = await db.collection("orders").findOne({
+    _id: objectId,
+    isDeleted: { $ne: true },
+  });
+
+  if (!order) {
+    throw { status: 404, message: "Order not found." };
+  }
+
+  // অন্য ভেন্ডরের অর্ডার পরিবর্তন করা যাবে না
+  if (!allowedVendorIds.includes(String(order.vendorId || ""))) {
+    throw {
+      status: 403,
+      message:
+        "Forbidden: You cannot modify orders belonging to another vendor.",
+    };
+  }
+
+  // শুধু pending অর্ডার একবারই accept বা reject করা যাবে
+  if (order.status !== "pending") {
+    throw {
+      status: 400,
+      message: `Order is already ${order.status} and cannot be modified again.`,
+    };
+  }
+
+  const now = new Date();
+  const updateResult = await db.collection("orders").findOneAndUpdate(
+    {
+      _id: objectId,
+      vendorId: { $in: allowedVendorIds },
+      status: "pending",
+    },
+    {
+      $set: {
+        status: nextStatus,
+        decidedAt: now,
+        updatedAt: now,
+      },
+    },
+    { returnDocument: "after" },
+  );
+
+  if (!updateResult) {
+    throw {
+      status: 409,
+      message: "Order status was already updated by another request.",
+    };
+  }
+
+  return updateResult;
+}

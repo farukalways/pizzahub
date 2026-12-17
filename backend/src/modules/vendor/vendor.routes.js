@@ -4,7 +4,7 @@ import {
   requireRole,
 } from "../../middlewares/auth.middleware.js";
 import {
-  handleGetOverview,
+  handleGetVendorOverview,
   handleGetMyMenuItems,
   handleCreateMenuItem,
   handleUpdateMenuItem,
@@ -15,7 +15,7 @@ const router = Router();
 
 router.use(verifySession, requireRole("vendor"));
 
-router.get("/overview", handleGetOverview);
+router.get("/overview", handleGetVendorOverview);
 router.get("/menu-items", handleGetMyMenuItems);
 router.post("/menu-items", handleCreateMenuItem);
 router.patch("/menu-items/:id", handleUpdateMenuItem);

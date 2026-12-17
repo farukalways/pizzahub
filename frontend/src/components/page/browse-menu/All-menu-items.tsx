@@ -97,7 +97,7 @@ export default function BrowseMenuPage() {
   const handleViewDetails = (itemId: string) => {
     const targetPath = `/browse-menu/${itemId}`;
     if (!user) {
-      router.push(`/sign-in?callbackUrl=${encodeURIComponent(targetPath)}`);
+      router.push(`/login?callbackUrl=${encodeURIComponent(targetPath)}`);
       return;
     }
     router.push(targetPath);

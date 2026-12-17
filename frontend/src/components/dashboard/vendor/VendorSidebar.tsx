@@ -8,9 +8,10 @@ import UserAvatar from "./UserAvatar";
 import { btnCancel, card, errorBox, heading, muted } from "./styles";
 
 const links = [
-  { href: "/vendor/dashboard", label: "Overview" },
-  { href: "/vendor/menu/add", label: "Add Menu Item" },
-  { href: "/vendor/menu", label: "My Menu Items" },
+  { href: "/vendor/dashboard/vendor-overview", label: "Overview" },
+  { href: "/vendor/dashboard/add-menu-item", label: "Add Menu Item" },
+  { href: "/vendor/dashboard/menu-items", label: "My Menu Items" },
+  { href: "/vendor/dashboard/customer-orders", label: "Customer Orders" },
 ];
 
 const activeClass = "bg-[#E63946] text-[#FFFFFF]";

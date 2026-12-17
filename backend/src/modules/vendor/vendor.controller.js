@@ -1,17 +1,28 @@
 import {
-  getVendorOverview,
+  getVendorOverviewStats,
   createMenuItem,
   getMyMenuItems,
   updateMenuItem,
   deleteMenuItem,
 } from "./vendor.service.js";
 
-export async function handleGetOverview(req, res, next) {
+export async function handleGetVendorOverview(req, res, next) {
   try {
-    const data = await getVendorOverview(req.user.id);
-    res.json({ success: true, data });
-  } catch (err) {
-    next(err);
+    const sessionUser = req.user || req.session?.user;
+    if (!sessionUser?.id) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
+    const overview = await getVendorOverviewStats(sessionUser);
+    return res.status(200).json({
+      success: true,
+      data: overview,
+    });
+  } catch (error) {
+    next(error);
   }
 }
 
