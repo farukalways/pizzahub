@@ -15,7 +15,7 @@ function buildUserIdFilter(userId) {
 export async function getOverviewStats() {
   const db = getDB();
   const usersCol = db.collection("user");
-  const menuItemsCol = db.collection("menu_items");
+  const menuItemsCol = db.collection("menuItems");
   const transactionsCol = db.collection("transactions");
 
   const [
@@ -29,8 +29,11 @@ export async function getOverviewStats() {
     usersCol.countDocuments({ isDeleted: { $ne: true } }),
     usersCol.countDocuments({ role: "vendor", isDeleted: { $ne: true } }),
     usersCol.countDocuments({ role: "customer", isDeleted: { $ne: true } }),
-    menuItemsCol.countDocuments(),
-    menuItemsCol.countDocuments({ approvalStatus: "pending" }),
+    menuItemsCol.countDocuments({ isDeleted: { $ne: true } }),
+    menuItemsCol.countDocuments({
+      approvalStatus: "pending",
+      isDeleted: { $ne: true },
+    }),
     transactionsCol.countDocuments(),
   ]);
 
@@ -85,13 +88,19 @@ export async function setUserBlocked(userId, isBlocked) {
 
 export async function listMenuItems({ search = "", status = "" }) {
   const db = getDB();
-  const match = {};
+  const match = { isDeleted: { $ne: true } };
 
   if (status) match.approvalStatus = status;
-  if (search) match.title = { $regex: search, $options: "i" };
+  if (search) {
+    match.$or = [
+      { name: { $regex: search, $options: "i" } },
+      { title: { $regex: search, $options: "i" } },
+      { vendorName: { $regex: search, $options: "i" } },
+    ];
+  }
 
   return db
-    .collection("menu_items")
+    .collection("menuItems")
     .aggregate([
       { $match: match },
       { $sort: { createdAt: -1 } },
@@ -133,7 +142,7 @@ export async function reviewMenuItem(itemId, approvalStatus) {
   const db = getDB();
 
   return db
-    .collection("menu_items")
+    .collection("menuItems")
     .findOneAndUpdate(
       { _id: new ObjectId(itemId) },
       { $set: { approvalStatus, updatedAt: new Date() } },
@@ -144,14 +153,19 @@ export async function reviewMenuItem(itemId, approvalStatus) {
 export async function setMenuItemActive(itemId, isActive) {
   if (!ObjectId.isValid(itemId)) return null;
   const db = getDB();
+  const active = Boolean(isActive);
 
-  return db
-    .collection("menu_items")
-    .findOneAndUpdate(
-      { _id: new ObjectId(itemId) },
-      { $set: { isActive: Boolean(isActive), updatedAt: new Date() } },
-      { returnDocument: "after" },
-    );
+  return db.collection("menuItems").findOneAndUpdate(
+    { _id: new ObjectId(itemId) },
+    {
+      $set: {
+        isActive: active,
+        isPublished: active,
+        updatedAt: new Date(),
+      },
+    },
+    { returnDocument: "after" },
+  );
 }
 
 export async function deleteMenuItem(itemId) {
@@ -159,7 +173,7 @@ export async function deleteMenuItem(itemId) {
   const db = getDB();
 
   return db
-    .collection("menu_items")
+    .collection("menuItems")
     .findOneAndDelete({ _id: new ObjectId(itemId) });
 }
 

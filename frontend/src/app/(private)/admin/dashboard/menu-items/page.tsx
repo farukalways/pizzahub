@@ -19,7 +19,7 @@ export default function ManageMenuItemsPage() {
       try {
         const data = await adminApi.getMenuItems({ search, status });
         if (cancelled) return;
-        setItems(data);
+        setItems(data.filter((item) => !item.isDeleted));
         setError(null);
       } catch (err) {
         if (cancelled) return;
@@ -38,7 +38,7 @@ export default function ManageMenuItemsPage() {
   const refreshItems = async () => {
     try {
       const data = await adminApi.getMenuItems({ search, status });
-      setItems(data);
+      setItems(data.filter((item) => !item.isDeleted));
       setError(null);
     } catch (err) {
       setError((err as Error).message);
@@ -65,8 +65,8 @@ export default function ManageMenuItemsPage() {
     setBusyId(item._id);
     setError(null);
     try {
-      const currentActive = Boolean(item.isActive ?? item.isPublished);
-      await adminApi.setMenuItemStatus(item._id, !currentActive);
+      const currentPublished = Boolean(item.isPublished ?? item.isAvailable);
+      await adminApi.setMenuItemStatus(item._id, !currentPublished);
       await refreshItems();
     } catch (err) {
       setError((err as Error).message);

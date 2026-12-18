@@ -40,12 +40,18 @@ export interface AdminUser {
 
 export interface AdminMenuItem {
   _id: string;
-  title: string;
-  price: number;
+  name?: string;
+  title?: string;
+  basePrice?: number;
+  price?: number;
+  categoryName?: string;
   category?: string;
+  imageUrl?: string;
+  vendorName?: string;
   approvalStatus: "pending" | "approved" | "rejected" | string;
-  isActive?: boolean;
   isPublished?: boolean;
+  isAvailable?: boolean;
+  isDeleted?: boolean;
   vendor?: {
     name?: string;
     email?: string;

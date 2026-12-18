@@ -1,6 +1,7 @@
 "use client";
 
 import type { AdminMenuItem } from "@/lib/admin-api";
+import Image from "next/image";
 
 interface MenuItemsTableProps {
   items: AdminMenuItem[];
@@ -51,28 +52,48 @@ export default function MenuItemsTable({
         <tbody className="divide-y divide-slate-100">
           {items.map((item) => {
             const isBusy = busyId === item._id;
-            const active = Boolean(item.isActive ?? item.isPublished);
+            const itemName = item.name || item.title || "Untitled Item";
+            const category = item.categoryName || item.category || "";
+            const vendorName = item.vendorName || item.vendor?.name || "N/A";
+            const vendorEmail = item.vendor?.email || "";
+            const price = Number(item.basePrice ?? item.price ?? 0);
+            const published = Boolean(item.isPublished ?? item.isAvailable);
 
             return (
               <tr key={item._id} className="hover:bg-slate-50/70">
                 <td className="px-4 py-3">
-                  <div className="font-medium text-slate-900">{item.title}</div>
-                  {item.category ? (
-                    <div className="text-xs text-slate-500">
-                      {item.category}
+                  <div className="flex items-center gap-3">
+                    {item.imageUrl ? (
+                      <Image
+                        src={item.imageUrl}
+                        alt={itemName}
+                        width={48}
+                        height={48}
+                        className="h-12 w-12 shrink-0 rounded-lg border border-slate-200 object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-400">
+                        No img
+                      </div>
+                    )}
+                    <div>
+                      <div className="font-medium text-slate-900">
+                        {itemName}
+                      </div>
+                      {category ? (
+                        <div className="text-xs text-slate-500">{category}</div>
+                      ) : null}
                     </div>
-                  ) : null}
+                  </div>
                 </td>
                 <td className="px-4 py-3 text-slate-600">
-                  <div>{item.vendor?.name || "N/A"}</div>
-                  {item.vendor?.email ? (
-                    <div className="text-xs text-slate-400">
-                      {item.vendor.email}
-                    </div>
+                  <div>{vendorName}</div>
+                  {vendorEmail ? (
+                    <div className="text-xs text-slate-400">{vendorEmail}</div>
                   ) : null}
                 </td>
                 <td className="px-4 py-3 font-medium text-slate-800">
-                  ${Number(item.price || 0).toFixed(2)}
+                  ৳{price.toFixed(0)}
                 </td>
                 <td className="px-4 py-3">
                   <span
@@ -88,7 +109,7 @@ export default function MenuItemsTable({
                   </span>
                 </td>
                 <td className="px-4 py-3 text-slate-700">
-                  {active ? "Active" : "Inactive"}
+                  {published ? "Published" : "Unpublished"}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-2">
@@ -120,7 +141,7 @@ export default function MenuItemsTable({
                         onClick={() => onToggleActive(item)}
                         className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-40"
                       >
-                        {active ? "Deactivate" : "Activate"}
+                        {published ? "Unpublish" : "Publish"}
                       </button>
                     )}
 
