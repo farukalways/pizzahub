@@ -1,29 +1,48 @@
+import { ObjectId } from "mongodb";
 import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "../lib/auth.js";
 import { getDB } from "../config/db.js";
 
 export async function verifySession(req, res, next) {
+  let sessionData;
   try {
-    const sessionData = await auth.api.getSession({
+    sessionData = await auth.api.getSession({
       headers: fromNodeHeaders(req.headers),
     });
+  } catch (error) {
+    console.error("getSession error:", error);
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or expired session.",
+    });
+  }
 
-    if (!sessionData || !sessionData.user) {
-      return res.status(401).json({
-        success: false,
-        message: "Unauthorized: Please sign in first.",
-      });
-    }
+  if (!sessionData?.user) {
+    return res.status(401).json({
+      success: false,
+      message: "Unauthorized: Please sign in first.",
+    });
+  }
 
+  try {
     const db = getDB();
     const userId = String(sessionData.user.id);
-    const dbUser = await db.collection("user").findOne({
-      $or: [{ id: userId }, { _id: sessionData.user._id }],
-    });
+    const idFilters = [{ id: userId }];
+
+    if (ObjectId.isValid(userId)) {
+      idFilters.push({ _id: new ObjectId(userId) });
+    }
+
+    const dbUser = await db
+      .collection("user")
+      .findOne(
+        { $or: idFilters },
+        { projection: { password: 0, passwordHash: 0 } },
+      );
 
     const user = dbUser || sessionData.user;
 
-    if (user.isDeleted || user.status === "blocked") {
+    if (user.isDeleted || user.isBlocked || user.status === "blocked") {
       return res.status(403).json({
         success: false,
         message: "Account is blocked or deactivated.",
@@ -36,12 +55,12 @@ export async function verifySession(req, res, next) {
       id: userId,
     };
 
-    next();
+    return next();
   } catch (error) {
-    console.error("verifySession error:", error);
-    return res.status(401).json({
+    console.error("verifySession DB error:", error);
+    return res.status(500).json({
       success: false,
-      message: "Invalid or expired session.",
+      message: "Failed to verify user status.",
     });
   }
 }
@@ -55,14 +74,14 @@ export function requireRole(...allowedRoles) {
       });
     }
 
-    const role = req.user.role || "customer";
-    if (!allowedRoles.includes(role)) {
+    const role = req.user.role;
+    if (!role || !allowedRoles.includes(role)) {
       return res.status(403).json({
         success: false,
         message: `Forbidden: Requires role [${allowedRoles.join(", ")}].`,
       });
     }
 
-    next();
+    return next();
   };
 }

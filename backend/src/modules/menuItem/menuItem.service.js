@@ -1,35 +1,39 @@
 import { ObjectId } from "mongodb";
 import { getDB } from "../../config/db.js";
 
+const publicMenuFilter = {
+  approvalStatus: "approved",
+  isPublished: true,
+  isDeleted: { $ne: true },
+};
+
 export async function getAllMenuItems() {
   const db = getDB();
 
-  const items = await db
+  return db
     .collection("menuItems")
-    .find({
-      approvalStatus: "approved",
-      isDeleted: false,
-      isPublished: true,
-    })
+    .find(publicMenuFilter)
     .sort({ createdAt: -1 })
     .toArray();
-
-  return items;
 }
 
 export async function getMenuItemById(id) {
   if (!ObjectId.isValid(id)) {
-    throw { status: 400, message: "Invalid menu item ID." };
+    const err = new Error("Invalid menu item ID.");
+    err.status = 400;
+    throw err;
   }
 
   const db = getDB();
   const item = await db.collection("menuItems").findOne({
     _id: new ObjectId(id),
-    isDeleted: { $ne: true },
+    ...publicMenuFilter,
   });
 
   if (!item) {
-    throw { status: 404, message: "Menu item not found." };
+    const err = new Error("Menu item not found.");
+    err.status = 404;
+    throw err;
   }
 
   return item;

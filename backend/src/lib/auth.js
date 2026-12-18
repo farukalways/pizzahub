@@ -58,6 +58,12 @@ export const auth = betterAuth({
         defaultValue: "active",
         input: false,
       },
+      isBlocked: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
       isDeleted: {
         type: "boolean",
         required: false,
