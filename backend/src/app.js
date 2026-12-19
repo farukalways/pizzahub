@@ -20,7 +20,6 @@ app.use(
   }),
 );
 
-// Better Auth handler (express.json()-এর আগে থাকতে হবে)
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());
