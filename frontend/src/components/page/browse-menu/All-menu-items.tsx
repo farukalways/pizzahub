@@ -13,6 +13,9 @@ import {
 } from "@/lib/menu-api";
 import Image from "next/image";
 
+const FRIENDLY_ERROR =
+  "We couldn't load the menu right now. Please check your connection and try again.";
+
 export default function BrowseMenuPage() {
   const router = useRouter();
 
@@ -26,6 +29,7 @@ export default function BrowseMenuPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -37,7 +41,7 @@ export default function BrowseMenuPage() {
         const [menuData, categoryData, sessionUser] = await Promise.all([
           fetchPublicMenuItems(),
           fetchPublicCategories().catch(() => []),
-          fetchCurrentSessionUser(),
+          fetchCurrentSessionUser().catch(() => null),
         ]);
 
         if (!active) return;
@@ -46,7 +50,10 @@ export default function BrowseMenuPage() {
         setUser(sessionUser);
       } catch (err) {
         if (!active) return;
-        setError(err instanceof Error ? err.message : "Could not load menu");
+        // Real error only in the console, never shown to visitors
+        console.error("Failed to load menu:", err);
+        setItems([]);
+        setError(FRIENDLY_ERROR);
       } finally {
         if (active) setLoading(false);
       }
@@ -56,7 +63,7 @@ export default function BrowseMenuPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const locationOptions = useMemo(() => {
     const set = new Set<string>();
@@ -120,7 +127,7 @@ export default function BrowseMenuPage() {
             Explore approved dishes from PizzaHub kitchens.
           </p>
         </div>
-        {!loading && (
+        {!loading && !error && (
           <p className="text-sm font-medium text-slate-500">
             Showing {filteredItems.length} of {items.length} items
           </p>
@@ -128,73 +135,87 @@ export default function BrowseMenuPage() {
       </div>
 
       {/* Search & Filters */}
-      <section className="mb-8 grid gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
-        <div className="lg:col-span-2">
-          <label
-            htmlFor="menu-search"
-            className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
-          >
-            Search by Name
-          </label>
-          <input
-            id="menu-search"
-            type="text"
-            placeholder="Search pizza, sides, drinks..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#E63946] focus:outline-none"
-          />
-        </div>
+      {!error && (
+        <section className="mb-8 grid gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+          <div className="lg:col-span-2">
+            <label
+              htmlFor="menu-search"
+              className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            >
+              Search by Name
+            </label>
+            <input
+              id="menu-search"
+              type="text"
+              placeholder="Search pizza, sides, drinks..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#E63946] focus:outline-none"
+            />
+          </div>
 
-        <div>
-          <label
-            htmlFor="menu-category"
-            className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
-          >
-            Category
-          </label>
-          <select
-            id="menu-category"
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#E63946] focus:outline-none"
-          >
-            <option value="">All Categories</option>
-            {categoryOptions.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
-        </div>
+          <div>
+            <label
+              htmlFor="menu-category"
+              className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            >
+              Category
+            </label>
+            <select
+              id="menu-category"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#E63946] focus:outline-none"
+            >
+              <option value="">All Categories</option>
+              {categoryOptions.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <div>
-          <label
-            htmlFor="menu-location"
-            className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
-          >
-            Location
-          </label>
-          <select
-            id="menu-location"
-            value={selectedLocation}
-            onChange={(e) => setSelectedLocation(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#E63946] focus:outline-none"
-          >
-            <option value="">All Locations</option>
-            {locationOptions.map((loc) => (
-              <option key={loc} value={loc}>
-                {loc}
-              </option>
-            ))}
-          </select>
-        </div>
-      </section>
+          <div>
+            <label
+              htmlFor="menu-location"
+              className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            >
+              Location
+            </label>
+            <select
+              id="menu-location"
+              value={selectedLocation}
+              onChange={(e) => setSelectedLocation(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#E63946] focus:outline-none"
+            >
+              <option value="">All Locations</option>
+              {locationOptions.map((loc) => (
+                <option key={loc} value={loc}>
+                  {loc}
+                </option>
+              ))}
+            </select>
+          </div>
+        </section>
+      )}
 
       {/* Error State */}
-      {error && (
-        <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {error}
+      {!loading && error && (
+        <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
+          <h2 className="text-lg font-semibold text-slate-800">
+            Something went wrong
+          </h2>
+          <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
+            {error}
+          </p>
+          <button
+            type="button"
+            onClick={() => setReloadKey((k) => k + 1)}
+            className="mt-4 rounded-lg bg-[#E63946] px-4 py-2 text-sm font-medium text-white hover:opacity-95"
+          >
+            Try Again
+          </button>
         </div>
       )}
 
@@ -241,7 +262,7 @@ export default function BrowseMenuPage() {
       )}
 
       {/* Menu Cards Grid */}
-      {!loading && filteredItems.length > 0 && (
+      {!loading && !error && filteredItems.length > 0 && (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map((item) => {
             const displayPrice = Number(item.price ?? item.basePrice ?? 0);
