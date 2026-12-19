@@ -56,8 +56,8 @@ export interface ActiveSessionUser {
   role?: "customer" | "vendor" | "admin" | string;
 }
 
-// const API_BASE = process.env.NEXT_PUBLIC_API_URL;
-const API_BASE = "https://pizzahub-avfg.vercel.app";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
+// const API_BASE = "https://pizzahub-avfg.vercel.app";
 
 export async function fetchPublicMenuItems(): Promise<PublicMenuItem[]> {
   const res = await fetch(`${API_BASE}/api/v1/menu-item`, {
