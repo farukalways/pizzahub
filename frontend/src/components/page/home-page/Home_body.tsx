@@ -102,25 +102,25 @@ const HOW_IT_WORKS_STEPS = [
 export default function HomePage() {
   const [menuItems, setMenuItems] = useState<PublicMenuItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [hasError, setHasError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
 
     async function loadFeatured() {
       setLoading(true);
-      setError("");
+      setHasError(false);
       try {
         const items = await fetchPublicMenuItems();
         if (!active) return;
-        setMenuItems(items);
+        setMenuItems(Array.isArray(items) ? items : []);
       } catch (err) {
         if (!active) return;
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Failed to load featured menu items",
-        );
+        // আসল এরর শুধু কনসোলে থাকবে, ইউজারকে দেখানো হবে না
+        console.error("Failed to load featured menu items:", err);
+        setMenuItems([]);
+        setHasError(true);
       } finally {
         if (active) setLoading(false);
       }
@@ -130,7 +130,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   // শুধু approved এবং active আইটেমগুলোর মধ্যে অন্তত ৬টি (সর্বোচ্চ ৬ বা তার বেশি চাইলে slice পরিবর্তন করুন)
   const featuredItems = useMemo(() => {
@@ -203,26 +203,34 @@ export default function HomePage() {
         </div>
 
         {loading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="h-80 animate-pulse rounded-2xl border border-slate-200 bg-white"
-              />
-            ))}
-          </div>
-        ) : error ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-700">
-            {error}
-          </div>
-        ) : featuredItems.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
-            <p className="text-base font-semibold text-slate-800">
-              No featured menu items are available right now.
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-20">
+            <div className="h-12 w-12 animate-spin rounded-full border-4 border-slate-200 border-t-[#E63946]" />
+            <p className="mt-4 text-sm font-medium text-slate-500">
+              Loading delicious items...
             </p>
-            <p className="mt-1 text-sm text-slate-500">
-              Please check back soon once vendors publish approved items.
+          </div>
+        ) : hasError || featuredItems.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-2xl">
+              🍕
+            </div>
+            <p className="mt-4 text-lg font-bold text-slate-800">
+              No items available right now
             </p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
+              {hasError
+                ? "We couldn't load the menu at the moment. Please try again in a little while."
+                : "Please check back soon once vendors publish approved items."}
+            </p>
+            {hasError && (
+              <button
+                type="button"
+                onClick={() => setReloadKey((key) => key + 1)}
+                className="mt-6 inline-flex items-center justify-center rounded-lg bg-[#E63946] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-95"
+              >
+                Try Again
+              </button>
+            )}
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
