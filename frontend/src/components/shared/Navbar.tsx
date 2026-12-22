@@ -32,14 +32,12 @@ export default function Navbar() {
   const role = (user?.role as UserRole | undefined) || "customer";
   const [prevPathname, setPrevPathname] = useState(pathname);
 
-  // pathname পরিবর্তন হলে render চলাকালীনই মেনু ও ড্রপডাউন বন্ধ হবে
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
     if (mobileMenuOpen) setMobileMenuOpen(false);
     if (dropdownOpen) setDropdownOpen(false);
   }
 
-  // ড্রপডাউনের বাইরে ক্লিক করলে বন্ধ হওয়ার জন্য
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -87,7 +85,7 @@ export default function Navbar() {
     if (role === "customer") {
       return [
         ...baseLinks,
-        { label: "My Orders", href: "/customer/dashboard/orders" },
+        { label: "My Orders", href: "/customer/dashboard/my-orders" },
       ];
     }
     if (role === "vendor") {

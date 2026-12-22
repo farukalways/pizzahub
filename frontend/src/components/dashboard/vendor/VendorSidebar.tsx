@@ -2,60 +2,47 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import UserAvatar from "./UserAvatar";
-import { btnCancel, card, errorBox, heading, muted } from "./styles";
 
 const links = [
   { href: "/vendor/dashboard/vendor-overview", label: "Overview" },
   { href: "/vendor/dashboard/add-menu-item", label: "Add Menu Item" },
   { href: "/vendor/dashboard/menu-items", label: "My Menu Items" },
   { href: "/vendor/dashboard/customer-orders", label: "Customer Orders" },
+  { href: "/vendor/dashboard/profile", label: "Profile" },
 ];
 
-const activeClass = "bg-[#E63946] text-[#FFFFFF]";
-const idleClass =
-  "text-[#475569] hover:bg-[#FFF1F2] dark:text-[#CBD5E1] dark:hover:bg-[#2A1518]";
+const activeClass = "bg-blue-600 text-white";
+const idleClass = "text-slate-300 hover:bg-slate-800 hover:text-white";
 
 export default function VendorSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { data: session } = authClient.useSession();
-  const [loggingOut, setLoggingOut] = useState(false);
-  const [error, setError] = useState("");
-
-  const user = session?.user;
-  const profileActive = pathname === "/vendor/profile";
 
   const handleLogout = async () => {
-    setError("");
-    setLoggingOut(true);
-    try {
-      const { error } = await authClient.signOut();
-      if (error) throw new Error(error.message);
-      router.replace("/");
-      router.refresh();
-    } catch {
-      setError("Logout failed. আবার চেষ্টা করুন।");
-      setLoggingOut(false);
-    }
+    await authClient.signOut();
+    router.push("/");
+    router.refresh();
   };
-
   return (
-    <aside
-      className={`${card} flex flex-col p-4 md:sticky md:top-4 md:h-[calc(100vh-2rem)] md:w-60 md:shrink-0 md:self-start md:overflow-y-auto`}
-    >
-      <h2 className={`mb-3 text-lg font-bold ${heading}`}>Vendor Dashboard</h2>
-      <nav className="flex gap-2 overflow-x-auto md:flex-col">
+    <aside className="flex flex-col bg-slate-900 p-5 text-slate-100 md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:self-start md:overflow-y-auto">
+      <div className="mb-8 px-2">
+        <p className="text-xs uppercase tracking-wider text-slate-400">
+          PizzaHub
+        </p>
+        <h2 className="text-lg font-bold text-white">Vendor Panel</h2>
+      </div>
+
+      <nav className="flex gap-1.5 overflow-x-auto md:flex-col md:overflow-x-visible">
         {links.map((link) => {
-          const active = pathname === link.href;
+          const active =
+            pathname === link.href || pathname.startsWith(`${link.href}/`);
           return (
             <Link
               key={link.href}
               href={link.href}
               aria-current={active ? "page" : undefined}
-              className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium ${
+              className={`whitespace-nowrap rounded-lg px-3.5 py-2.5 text-sm font-medium transition ${
                 active ? activeClass : idleClass
               }`}
             >
@@ -65,36 +52,19 @@ export default function VendorSidebar() {
         })}
       </nav>
 
-      <div className="mt-4 space-y-2 border-t border-[#E2E8F0] pt-4 md:mt-auto dark:border-[#2E2E33]">
+      <div className="mt-auto flex flex-col gap-1.5 border-t border-slate-800 pt-4">
         <Link
-          href="/vendor/profile"
-          aria-current={profileActive ? "page" : undefined}
-          className={`flex items-center gap-3 rounded-lg p-2 ${
-            profileActive ? activeClass : idleClass
-          }`}
+          href="/"
+          className="rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
         >
-          <UserAvatar name={user?.name} image={user?.image} />
-          <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold">
-              {user?.name ?? "Profile"}
-            </span>
-            <span
-              className={`block truncate text-xs ${profileActive ? "" : muted}`}
-            >
-              {user?.email}
-            </span>
-          </span>
+          ← Back to Home
         </Link>
-
-        {error && <p className={errorBox}>{error}</p>}
-
         <button
           type="button"
-          className={`${btnCancel} w-full`}
           onClick={handleLogout}
-          disabled={loggingOut}
+          className="rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-red-400 transition hover:bg-red-500/10 hover:text-red-300"
         >
-          {loggingOut ? "Logging out..." : "Logout"}
+          Logout
         </button>
       </div>
     </aside>
