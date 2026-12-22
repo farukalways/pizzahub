@@ -1,11 +1,17 @@
+import { authClient } from "./auth-client";
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 async function adminFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const { data: session } = await authClient.getSession();
+  if (!session) throw new Error("User not authenticated");
+
   const res = await fetch(`${API_BASE}/api/v1/admin${path}`, {
     ...init,
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      authorization: `Bearer ${session.user?.id}`,
       ...(init?.headers || {}),
     },
   });

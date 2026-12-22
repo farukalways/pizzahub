@@ -1,3 +1,5 @@
+import { authClient } from "./auth-client";
+
 export type OrderStatus = "pending" | "accepted" | "rejected" | "cancelled";
 
 export interface VendorCustomerOrder {
@@ -43,8 +45,15 @@ async function parseJsonSafe(res: Response, fallbackMsg: string) {
 export async function fetchVendorCustomerOrders(): Promise<
   VendorCustomerOrder[]
 > {
+  const { data } = await authClient.getSession();
+  if (!data) return [];
+
   const res = await fetch(`${API_BASE}/api/v1/orders/vendor`, {
     credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      authorization: `Bearer ${data.user?.id}`,
+    },
     cache: "no-store",
   });
   const json = await parseJsonSafe(res, "Failed to load customer orders");
@@ -58,13 +67,19 @@ export async function updateVendorOrderStatus(
   orderId: string,
   status: "accepted" | "rejected",
 ): Promise<VendorCustomerOrder> {
+  const { data } = await authClient.getSession();
+  if (!data) throw new Error("User not authenticated");
+
   const endpoint = status === "accepted" ? "accept" : "reject";
   const res = await fetch(
     `${API_BASE}/api/v1/orders/${encodeURIComponent(orderId)}/${endpoint}`,
     {
       method: "PATCH",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        authorization: `Bearer ${data.user?.id}`,
+      },
     },
   );
   const json = await parseJsonSafe(

@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 // Public data only (no cookies). Returns [] if the API is unreachable.
 export async function getList<T>(path: string): Promise<T[]> {

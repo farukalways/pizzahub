@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const FREE_PLAN_LIMIT = 3;
 
@@ -47,7 +47,6 @@ export interface MenuItem {
   updatedAt: string;
 }
 
-/** ভেন্ডর যে ফিল্ডগুলো পাঠায় (বাকিগুলো ব্যাকএন্ড বসাবে) */
 export type MenuItemInput = Pick<
   MenuItem,
   | "categoryId"
@@ -78,12 +77,20 @@ export interface VendorOverview {
   subscriptionPlan: string; // "free" | "premium"
 }
 
+import { authClient } from "./auth-client";
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const { data } = await authClient.getSession();
+  if (!data) throw new Error("User not authenticated");
+
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
     credentials: "include",
     cache: "no-store",
-    headers: init.body ? { "Content-Type": "application/json" } : undefined,
+    headers: {
+      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      authorization: `Bearer ${data.user?.id}`,
+    },
   });
 
   const json = await res.json().catch(() => null);

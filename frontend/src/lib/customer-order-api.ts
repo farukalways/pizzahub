@@ -55,20 +55,6 @@ async function parseJsonSafe(res: Response, fallbackMsg: string) {
   }
 }
 
-// export async function fetchCustomerSession(): Promise<SessionUser | null> {
-//   try {
-//     const res = await fetch(`${API_BASE}/api/auth/get-session`, {
-//       credentials: "include",
-//       cache: "no-store",
-//     });
-//     if (!res.ok) return null;
-//     const data = await parseJsonSafe(res, "Session check failed");
-//     return data?.user ?? null;
-//   } catch {
-//     return null;
-//   }
-// }
-
 export async function fetchMyOrders(): Promise<CustomerOrder[]> {
   const { data } = await authClient.getSession();
   if (!data) return [];
