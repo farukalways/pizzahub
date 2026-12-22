@@ -43,7 +43,7 @@ export default function LoginPage() {
       const sessionRes = await authClient.getSession();
       const role = (sessionRes?.data?.user as { role?: string })?.role;
 
-      router.refresh();
+      // router.refresh();
 
       if (role === "admin") {
         router.push("/admin/dashboard");
