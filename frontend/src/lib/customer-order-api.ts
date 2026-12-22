@@ -1,3 +1,5 @@
+import { authClient } from "./auth-client";
+
 export type OrderStatus = "pending" | "accepted" | "rejected" | "cancelled";
 
 export interface CustomerOrder {
@@ -80,15 +82,19 @@ export async function fetchCustomerSession(): Promise<SessionUser | null> {
 // }
 
 export async function fetchMyOrders(): Promise<CustomerOrder[]> {
-  const user = await fetchCustomerSession();
-  if (!user) {
-    throw new Error("User not authenticated");
-  }
-  console.log("User ID:", user.id);
+  // const user = await fetchCustomerSession();
+  // if (!user) {
+  //   throw new Error("User not authenticated");
+  // }
+
+  const { data } = await authClient.getSession(); // not a hook, safe here
+  if (!data) return [];
+
+  console.log("User ID:", data.user?.id);
 
   const res = await fetch(`${API_BASE}/api/v1/orders/my`, {
     headers: {
-      authorization: `Bearer ${user.id}`,
+      authorization: `Bearer ${data.user?.id}`,
     },
     cache: "no-store",
   });
