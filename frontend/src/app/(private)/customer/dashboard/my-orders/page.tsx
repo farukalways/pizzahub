@@ -21,7 +21,7 @@ const STATUS_BADGE: Record<OrderStatus, string> = {
 };
 
 export default function CustomerMyOrdersPage() {
-  const { data: session } = useSession();
+  const { data: session, isPending } = useSession();
   const userId = session?.user?.id ? String(session.user.id) : "";
 
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
@@ -34,6 +34,12 @@ export default function CustomerMyOrdersPage() {
   const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isPending) {
+      return;
+    }
+    if (!userId) {
+      return;
+    }
     let active = true;
 
     async function loadOrders() {
@@ -57,7 +63,7 @@ export default function CustomerMyOrdersPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [userId, isPending]);
 
   const isOwnOrder = (order: CustomerOrder) => {
     if (!userId) return false;

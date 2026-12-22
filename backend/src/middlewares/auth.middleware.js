@@ -5,21 +5,23 @@ import { getDB } from "../config/db.js";
 
 export async function verifySession(req, res, next) {
   let sessionData;
-  try {
-    sessionData = await auth.api.getSession({
-      headers: fromNodeHeaders(req.headers),
-    });
-  } catch (error) {
-    console.error("getSession error:", error);
-    return res.status(401).json({
-      success: false,
-      message: "Invalid or expired session.",
-    });
-  }
+  const authHeader = req.headers.authorization;
+  // console.log("verifySession req.headers:", req.headers.authorization);
+  // try {
+  //   sessionData = await auth.api.getSession({
+  //     headers: fromNodeHeaders(req.headers),
+  //   });
+  // } catch (error) {
+  //   console.error("getSession error:", error);
+  //   return res.status(401).json({
+  //     success: false,
+  //     message: "Invalid or expired session.",
+  //   });
+  // }
 
-  console.log("verifySession sessionData:", sessionData);
+  // console.log("verifySession sessionData:", sessionData);
 
-  if (!sessionData?.user) {
+  if (!authHeader) {
     return res.status(401).json({
       success: false,
       message: "Unauthorized: Please sign in first.",
@@ -28,7 +30,8 @@ export async function verifySession(req, res, next) {
 
   try {
     const db = getDB();
-    const userId = String(sessionData.user.id);
+    const userId = authHeader.split(" ")[1]; // Assuming the token is in the format "Bearer <token>"
+    console.log("verifySession userId:", userId);
     const idFilters = [{ id: userId }];
 
     if (ObjectId.isValid(userId)) {
@@ -42,7 +45,7 @@ export async function verifySession(req, res, next) {
         { projection: { password: 0, passwordHash: 0 } },
       );
 
-    const user = dbUser || sessionData.user;
+    const user = dbUser || null;
 
     if (user.isDeleted || user.isBlocked || user.status === "blocked") {
       return res.status(403).json({
@@ -51,7 +54,7 @@ export async function verifySession(req, res, next) {
       });
     }
 
-    req.session = sessionData.session;
+    // req.session = sessionData.session;
     req.user = {
       ...user,
       id: userId,

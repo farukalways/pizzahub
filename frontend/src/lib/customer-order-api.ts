@@ -67,9 +67,29 @@ export async function fetchCustomerSession(): Promise<SessionUser | null> {
   }
 }
 
-export async function fetchMyOrders(userId: string): Promise<CustomerOrder[]> {
+// export async function fetchMyOrders(userId: string): Promise<CustomerOrder[]> {
+//   const res = await fetch(`${API_BASE}/api/v1/orders/my`, {
+//     credentials: "include",
+//     cache: "no-store",
+//   });
+//   const json = await parseJsonSafe(res, "Failed to load orders");
+//   if (!res.ok) {
+//     throw new Error(json?.message || "Failed to load orders");
+//   }
+//   return Array.isArray(json.data) ? json.data : [];
+// }
+
+export async function fetchMyOrders(token: string): Promise<CustomerOrder[]> {
+  const user = await fetchCustomerSession();
+  if (!user) {
+    throw new Error("User not authenticated");
+  }
+  console.log("User ID:", user.id);
+
   const res = await fetch(`${API_BASE}/api/v1/orders/my`, {
-    credentials: "include",
+    headers: {
+      authorization: `Bearer ${user.id}`,
+    },
     cache: "no-store",
   });
   const json = await parseJsonSafe(res, "Failed to load orders");
@@ -124,10 +144,18 @@ export function formatDateOnly(value?: string): string {
 export async function createCustomerOrderRequest(
   payload: CreateOrderPayload,
 ): Promise<CustomerOrder> {
+  const user = await fetchCustomerSession();
+  if (!user) {
+    throw new Error("User not authenticated");
+  }
+  // console.log("User ID:", user.id);
   const res = await fetch(`${API_BASE}/api/v1/orders`, {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      authorization: `Bearer ${user.id}`,
+    },
     body: JSON.stringify(payload),
   });
   const json = await parseJsonSafe(res, "Failed to place order");
