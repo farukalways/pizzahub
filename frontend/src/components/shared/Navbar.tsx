@@ -53,20 +53,17 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // রুট পরিবর্তন হলে মোবাইল মেনু ও ড্রপডাউন বন্ধ করা
-
-  // রোল অনুযায়ী ড্যাশবোর্ড ও প্রোফাইল লিংক নির্ধারণ
   const getRolePaths = (userRole: UserRole) => {
     switch (userRole) {
       case "admin":
         return {
           dashboard: "/admin/dashboard",
-          profile: "/admin/profile",
+          profile: "/admin/dashboard/profile",
         };
       case "vendor":
         return {
           dashboard: "/vendor/dashboard",
-          profile: "/vendor/profile",
+          profile: "/vendor/dashboard/profile",
         };
       default:
         return {
@@ -88,13 +85,16 @@ export default function Navbar() {
     if (!user) return baseLinks;
 
     if (role === "customer") {
-      return [...baseLinks, { label: "My Orders", href: "/customer/orders" }];
+      return [
+        ...baseLinks,
+        { label: "My Orders", href: "/customer/dashboard/orders" },
+      ];
     }
     if (role === "vendor") {
       return [
         ...baseLinks,
         { label: "Vendor Dashboard", href: "/vendor/dashboard" },
-        { label: "Manage Menu", href: "/vendor/menu" },
+        { label: "Manage Menu", href: "/vendor/dashboard/menu-items" },
       ];
     }
     if (role === "admin") {
