@@ -25,9 +25,7 @@ export interface VendorCustomerOrder {
   updatedAt?: string;
 }
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
-  "http://localhost:5000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
 
 async function parseJsonSafe(res: Response, fallbackMsg: string) {
   const contentType = res.headers.get("content-type") || "";

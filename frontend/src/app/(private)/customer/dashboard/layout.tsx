@@ -25,7 +25,7 @@ export default function CustomerDashboardLayout({
 
     if (!user) {
       router.replace(
-        `/sign-in?callbackUrl=${encodeURIComponent(
+        `/register?callbackUrl=${encodeURIComponent(
           pathname || "/customer/dashboard/overview",
         )}`,
       );
@@ -49,7 +49,7 @@ export default function CustomerDashboardLayout({
 
   const handleLogout = async () => {
     await signOut();
-    router.replace("/sign-in");
+    router.replace("/register");
   };
 
   if (isPending || !user) {

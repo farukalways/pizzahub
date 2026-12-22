@@ -40,7 +40,7 @@ export interface CreateOrderPayload {
   specialInstructions?: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 async function parseJsonSafe(res: Response, fallbackMsg: string) {
   const contentType = res.headers.get("content-type") || "";
@@ -55,45 +55,27 @@ async function parseJsonSafe(res: Response, fallbackMsg: string) {
   }
 }
 
-export async function fetchCustomerSession(): Promise<SessionUser | null> {
-  try {
-    const res = await fetch(`${API_BASE}/api/auth/get-session`, {
-      credentials: "include",
-      cache: "no-store",
-    });
-    if (!res.ok) return null;
-    const data = await parseJsonSafe(res, "Session check failed");
-    return data?.user ?? null;
-  } catch {
-    return null;
-  }
-}
-
-// export async function fetchMyOrders(userId: string): Promise<CustomerOrder[]> {
-//   const res = await fetch(`${API_BASE}/api/v1/orders/my`, {
-//     credentials: "include",
-//     cache: "no-store",
-//   });
-//   const json = await parseJsonSafe(res, "Failed to load orders");
-//   if (!res.ok) {
-//     throw new Error(json?.message || "Failed to load orders");
+// export async function fetchCustomerSession(): Promise<SessionUser | null> {
+//   try {
+//     const res = await fetch(`${API_BASE}/api/auth/get-session`, {
+//       credentials: "include",
+//       cache: "no-store",
+//     });
+//     if (!res.ok) return null;
+//     const data = await parseJsonSafe(res, "Session check failed");
+//     return data?.user ?? null;
+//   } catch {
+//     return null;
 //   }
-//   return Array.isArray(json.data) ? json.data : [];
 // }
 
 export async function fetchMyOrders(): Promise<CustomerOrder[]> {
-  // const user = await fetchCustomerSession();
-  // if (!user) {
-  //   throw new Error("User not authenticated");
-  // }
-
-  const { data } = await authClient.getSession(); // not a hook, safe here
+  const { data } = await authClient.getSession();
   if (!data) return [];
-
-  console.log("User ID:", data.user?.id);
 
   const res = await fetch(`${API_BASE}/api/v1/orders/my`, {
     headers: {
+      "Content-Type": "application/json",
       authorization: `Bearer ${data.user?.id}`,
     },
     cache: "no-store",
@@ -108,12 +90,18 @@ export async function fetchMyOrders(): Promise<CustomerOrder[]> {
 export async function cancelCustomerOrder(
   orderId: string,
 ): Promise<CustomerOrder> {
+  const { data } = await authClient.getSession();
+  if (!data) return Promise.reject(new Error("User not authenticated"));
+
   const res = await fetch(
     `${API_BASE}/api/v1/orders/${encodeURIComponent(orderId)}/cancel`,
     {
       method: "PATCH",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        authorization: `Bearer ${data.user?.id}`,
+      },
     },
   );
   const json = await parseJsonSafe(res, "Failed to cancel order");
@@ -150,17 +138,15 @@ export function formatDateOnly(value?: string): string {
 export async function createCustomerOrderRequest(
   payload: CreateOrderPayload,
 ): Promise<CustomerOrder> {
-  const user = await fetchCustomerSession();
-  if (!user) {
-    throw new Error("User not authenticated");
-  }
+  const { data } = await authClient.getSession();
+  if (!data) return Promise.reject(new Error("User not authenticated"));
   // console.log("User ID:", user.id);
   const res = await fetch(`${API_BASE}/api/v1/orders`, {
     method: "POST",
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      authorization: `Bearer ${user.id}`,
+      authorization: `Bearer ${data.user?.id}`,
     },
     body: JSON.stringify(payload),
   });

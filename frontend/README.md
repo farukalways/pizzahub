@@ -65,16 +65,16 @@ PizzaHub is a frontend for browsing approved pizza menu items, placing and track
 
 ## 🧰 Tech Stack
 
-| Technology | Purpose |
-| --- | --- |
-| Next.js 16.5.1 | App Router frontend framework and routing |
-| React 19.3.1 / React DOM 19.3.1 | Component-based UI |
-| Tailwind CSS 4.3.3 | Utility-first styling |
-| TypeScript 5 | Typed application source |
-| Better Auth 1.7.30 | Frontend authentication client and session handling |
-| React Icons 5.7.0 | Icon components |
-| ESLint 10 / eslint-config-next 16.5.1 | Linting |
-| @tailwindcss/turbopack 4.3.3 | Tailwind/Turbopack integration declared in development dependencies |
+| Technology                            | Purpose                                                             |
+| ------------------------------------- | ------------------------------------------------------------------- |
+| Next.js 16.5.1                        | App Router frontend framework and routing                           |
+| React 19.3.1 / React DOM 19.3.1       | Component-based UI                                                  |
+| Tailwind CSS 4.3.3                    | Utility-first styling                                               |
+| TypeScript 5                          | Typed application source                                            |
+| Better Auth 1.7.30                    | Frontend authentication client and session handling                 |
+| React Icons 5.7.0                     | Icon components                                                     |
+| ESLint 10 / eslint-config-next 16.5.1 | Linting                                                             |
+| @tailwindcss/turbopack 4.3.3          | Tailwind/Turbopack integration declared in development dependencies |
 
 The following packages are declared in `package.json`, but no source imports were found in `src/`:
 
@@ -86,29 +86,29 @@ The following packages are declared in `package.json`, but no source imports wer
 
 Route groups such as `(public)` and `(private)` do not appear in URLs.
 
-| Route | Description | Access |
-| --- | --- | --- |
-| `/` | Home page and public marketing/menu sections | Public |
-| `/login` | Email/password and social login | Public |
-| `/register` | Customer/vendor registration | Public |
-| `/browse-menu` | Searchable and filterable menu | Public |
-| `/browse-menu/[id]` | Menu item details and ordering flow | Public; ordering is restricted by sign-in and role |
-| `/admin/dashboard` | Redirects to `/admin/dashboard/overview` | Admin |
-| `/admin/dashboard/overview` | Admin overview | Admin |
-| `/admin/dashboard/users` | User management | Admin |
-| `/admin/dashboard/menu-items` | Menu approval and management | Admin |
-| `/admin/dashboard/total-vendors` | Vendor listing/view | Admin |
-| `/admin/dashboard/transactions` | Transaction/subscription-plan reporting | Admin |
-| `/customer/dashboard` | Redirects to `/customer/dashboard/overview` | Customer |
-| `/customer/dashboard/overview` | Customer order overview | Customer |
-| `/customer/dashboard/my-orders` | Order list/details and pending-order cancellation | Customer |
-| `/customer/dashboard/profile` | Customer profile | Customer |
-| `/vendor/dashboard` | Redirects to `/vendor/dashboard/vendor-overview` | Vendor |
-| `/vendor/dashboard/vendor-overview` | Vendor overview, plan status, and limits | Vendor |
-| `/vendor/dashboard/profile` | Vendor profile | Vendor |
-| `/vendor/dashboard/add-menu-item` | Add menu item | Vendor |
-| `/vendor/dashboard/menu-items` | Vendor menu-item management | Vendor |
-| `/vendor/dashboard/customer-orders` | Incoming order review | Vendor |
+| Route                               | Description                                       | Access                                             |
+| ----------------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| `/`                                 | Home page and public marketing/menu sections      | Public                                             |
+| `/login`                            | Email/password and social login                   | Public                                             |
+| `/register`                         | Customer/vendor registration                      | Public                                             |
+| `/browse-menu`                      | Searchable and filterable menu                    | Public                                             |
+| `/browse-menu/[id]`                 | Menu item details and ordering flow               | Public; ordering is restricted by sign-in and role |
+| `/admin/dashboard`                  | Redirects to `/admin/dashboard/overview`          | Admin                                              |
+| `/admin/dashboard/overview`         | Admin overview                                    | Admin                                              |
+| `/admin/dashboard/users`            | User management                                   | Admin                                              |
+| `/admin/dashboard/menu-items`       | Menu approval and management                      | Admin                                              |
+| `/admin/dashboard/total-vendors`    | Vendor listing/view                               | Admin                                              |
+| `/admin/dashboard/transactions`     | Transaction/subscription-plan reporting           | Admin                                              |
+| `/customer/dashboard`               | Redirects to `/customer/dashboard/overview`       | Customer                                           |
+| `/customer/dashboard/overview`      | Customer order overview                           | Customer                                           |
+| `/customer/dashboard/my-orders`     | Order list/details and pending-order cancellation | Customer                                           |
+| `/customer/dashboard/profile`       | Customer profile                                  | Customer                                           |
+| `/vendor/dashboard`                 | Redirects to `/vendor/dashboard/vendor-overview`  | Vendor                                             |
+| `/vendor/dashboard/vendor-overview` | Vendor overview, plan status, and limits          | Vendor                                             |
+| `/vendor/dashboard/profile`         | Vendor profile                                    | Vendor                                             |
+| `/vendor/dashboard/add-menu-item`   | Add menu item                                     | Vendor                                             |
+| `/vendor/dashboard/menu-items`      | Vendor menu-item management                       | Vendor                                             |
+| `/vendor/dashboard/customer-orders` | Incoming order review                             | Vendor                                             |
 
 ## 📁 Project Structure
 
@@ -138,16 +138,16 @@ The frontend uses the Better Auth React client in `src/lib/auth-client.ts`. API/
 - The customer dashboard layout redirects vendors and admins to their dashboards and otherwise expects a signed-in user.
 - Registration can set a customer or vendor role; login redirects admins to `/admin/dashboard`, vendors to `/vendor/dashboard`, and other roles to `/`.
 
-**TODO:** The customer dashboard layout redirects unauthenticated users to `/sign-in`, but this frontend defines `/login` rather than `/sign-in`; align these routes.
+**TODO:** The customer dashboard layout redirects unauthenticated users to `/register`, but this frontend defines `/login` rather than `/register`; align these routes.
 
 ## 🔧 Environment Variables
 
 Only variables referenced by frontend source are listed below.
 
-| Variable | Description | Placeholder |
-| --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Backend base URL used by Better Auth and REST API modules | `https://api.example.com` |
-| `NEXT_PUBLIC_IMGBB_API_KEY` | API key used by frontend image-upload helpers | `your-imgbb-api-key` |
+| Variable                    | Description                                               | Placeholder               |
+| --------------------------- | --------------------------------------------------------- | ------------------------- |
+| `NEXT_PUBLIC_API_URL`       | Backend base URL used by Better Auth and REST API modules | `https://api.example.com` |
+| `NEXT_PUBLIC_IMGBB_API_KEY` | API key used by frontend image-upload helpers             | `your-imgbb-api-key`      |
 
 Example:
 
@@ -201,16 +201,16 @@ Redeploy after changing environment variables. Confirm that the backend allows t
 
 ## 📜 Scripts
 
-| Script | Command | Purpose |
-| --- | --- | --- |
-| `dev` | `npm run dev` | Run the Next.js development server |
-| `build` | `npm run build` | Create a production build |
-| `start` | `npm run start` | Start the production server |
-| `lint` | `npm run lint` | Run ESLint |
+| Script  | Command         | Purpose                            |
+| ------- | --------------- | ---------------------------------- |
+| `dev`   | `npm run dev`   | Run the Next.js development server |
+| `build` | `npm run build` | Create a production build          |
+| `start` | `npm run start` | Start the production server        |
+| `lint`  | `npm run lint`  | Run ESLint                         |
 
 ## 🔗 Related Repositories
 
-- Backend repository: [Add backend repository link](<BACKEND_REPOSITORY_URL>)
+- Backend repository: [Add backend repository link](BACKEND_REPOSITORY_URL)
 - Backend API: [https://pizzahub-avfg.vercel.app](https://pizzahub-avfg.vercel.app)
 
 ## Author

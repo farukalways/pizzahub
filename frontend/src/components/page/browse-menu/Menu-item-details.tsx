@@ -124,7 +124,7 @@ export default function BrowseMenuItemDetailsPage() {
     if (sessionPending) return;
 
     if (!user) {
-      router.push(`/sign-in?callbackUrl=${encodeURIComponent(currentPath)}`);
+      router.push(`/register?callbackUrl=${encodeURIComponent(currentPath)}`);
       return;
     }
 
