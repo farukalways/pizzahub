@@ -79,7 +79,7 @@ export async function fetchCustomerSession(): Promise<SessionUser | null> {
 //   return Array.isArray(json.data) ? json.data : [];
 // }
 
-export async function fetchMyOrders(token: string): Promise<CustomerOrder[]> {
+export async function fetchMyOrders(): Promise<CustomerOrder[]> {
   const user = await fetchCustomerSession();
   if (!user) {
     throw new Error("User not authenticated");

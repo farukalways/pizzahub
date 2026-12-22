@@ -34,19 +34,13 @@ export default function CustomerMyOrdersPage() {
   const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isPending) {
-      return;
-    }
-    if (!userId) {
-      return;
-    }
     let active = true;
 
     async function loadOrders() {
       setLoading(true);
       setError("");
       try {
-        const data = await fetchMyOrders(userId);
+        const data = await fetchMyOrders();
         if (active) setOrders(data);
       } catch (err) {
         if (active) {
