@@ -17,6 +17,8 @@ export async function verifySession(req, res, next) {
     });
   }
 
+  console.log("verifySession sessionData:", sessionData);
+
   if (!sessionData?.user) {
     return res.status(401).json({
       success: false,

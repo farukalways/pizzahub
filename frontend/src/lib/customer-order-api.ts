@@ -67,7 +67,7 @@ export async function fetchCustomerSession(): Promise<SessionUser | null> {
   }
 }
 
-export async function fetchMyOrders(): Promise<CustomerOrder[]> {
+export async function fetchMyOrders(userId: string): Promise<CustomerOrder[]> {
   const res = await fetch(`${API_BASE}/api/v1/orders/my`, {
     credentials: "include",
     cache: "no-store",

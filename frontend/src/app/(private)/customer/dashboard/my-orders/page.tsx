@@ -40,7 +40,7 @@ export default function CustomerMyOrdersPage() {
       setLoading(true);
       setError("");
       try {
-        const data = await fetchMyOrders();
+        const data = await fetchMyOrders(userId);
         if (active) setOrders(data);
       } catch (err) {
         if (active) {
